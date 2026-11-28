@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import config, { contentSecurityPolicy } from "../vite.config";
@@ -71,14 +72,18 @@ describe("content security policy", () => {
 });
 
 describe("build plugins", () => {
-  const plugin = (name: string) =>
-    resolve({ command: "build", mode: "production" })
+  const plugin = (name: string) => {
+    const found = resolve({ command: "build", mode: "production" })
       .plugins.flat()
-      .find((p) => p.name === name) as Plugin;
+      .find((p) => p.name === name);
+    if (!found) throw new Error(`no ${name} plugin in vite.config.ts`);
+    return found;
+  };
 
-  it("versions the og:image URL in the real index.html", () => {
+  it("versions the og:image URL in the real index.html by the image's hash", () => {
+    const hash = createHash("sha256").update(readFileSync("public/og.png")).digest("hex");
     const html = plugin("og-card-version").transformIndexHtml?.(readFileSync("index.html", "utf8"));
-    expect(html).toMatch(/\/og\.png\?v=[0-9a-f]{8}"/);
+    expect(html).toContain(`/og.png?v=${hash.slice(0, 8)}"`);
   });
 
   it("drops the asyncify ONNX runtime and keeps the plain one realModels.ts loads", () => {
