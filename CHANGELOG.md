@@ -45,8 +45,8 @@ Changes follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   goes to each scene. At 200% text the row scrolls sideways.
 - On the scale bar, Absent is a dashed floor, as on the map, so it no longer
   looks like an unreached Strong.
-- At 200% text on a phone turned on its side, both parts of a split verdict
-  show without scrolling.
+- On a phone turned on its side, both parts of a split verdict show without
+  scrolling, at 200% text too.
 - On desktop, **Go to the start of the page** at the foot of a short task
   detail is no longer faded out.
 - At 200% text on a phone held upright, an open task leaves a fifth of the

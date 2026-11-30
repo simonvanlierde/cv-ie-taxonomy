@@ -495,6 +495,17 @@ describe("mobile compact sheet polish", () => {
     },
   );
 
+  it("shows a split verdict's parts above the buttons on its side at ordinary text", async () => {
+    await open("component-structure", 844, 390);
+    const parts = dialog().querySelector(".cvt-subverdicts") as HTMLElement;
+    const bar = dialog().querySelector(".cvt-detail-controls") as HTMLElement;
+    await vi.waitFor(() =>
+      expect(parts.getBoundingClientRect().bottom).toBeLessThanOrEqual(
+        bar.getBoundingClientRect().top,
+      ),
+    );
+  });
+
   it("keeps the figure and the sheet one size while stepping through a scale", async () => {
     await open("component-identity");
     const sizes = () => [rect(".cvt-sticky").height, dialog().getBoundingClientRect().height];

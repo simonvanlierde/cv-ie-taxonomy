@@ -3043,6 +3043,20 @@ html[data-theme="dark"] {
 .cvt-detail-sheet[data-expanded="true"] {
   max-height: calc(100dvh - 1rem);
 }
+/* Where the sheet is a column (on its side, and upright at large text) the
+   illustration stamp moves under the verdict, so the verdict and a split
+   verdict's parts are on the first screen; the caveat still comes before the
+   evidence. In a block sheet `order` does nothing. */
+.cvt-detail-sheet > *,
+.cvt-detail-sheet::after {
+  order: 2;
+}
+.cvt-detail-sheet > :is(.cvt-panel-head, .cvt-verdict, .cvt-subverdicts) {
+  order: 0;
+}
+.cvt-detail-sheet > .cvt-illustrative-note {
+  order: 1;
+}
 /* the compact sheet is sized to its content; the desktop scroll fog would
    fade its last lines instead of hinting at more */
 .cvt-detail-sheet:not([data-expanded="true"])::after {
@@ -3124,7 +3138,11 @@ html[data-theme="dark"] {
    side by side, as on the sheet. */
 @container cvt (width < 1180px) {
   @media (orientation: landscape) and (max-height: 500px) {
+    /* a column, so the stamp goes under the verdict: the figure beside the
+       sheet carries it too */
     .cvt-detail-sheet {
+      display: flex;
+      flex-direction: column;
       inset: 0 0 0 auto;
       width: 50%;
       max-height: 100dvh;
@@ -3174,8 +3192,6 @@ html[data-theme="dark"] {
        `cvt-sheet` block below applies to both. */
     @container cvt (width < 40rem) {
       .cvt-detail-sheet {
-        display: flex;
-        flex-direction: column;
         padding: 0.5rem 0.7rem var(--cvt-sheet-foot);
       }
       /* as in portrait at large text: the stamp stays, the scores line gives
@@ -3190,18 +3206,10 @@ html[data-theme="dark"] {
 /* A sheet under 20rem: large text on a phone held upright (the full-width
    sheet) or on its side (the half-width one), which are the same 20rem of
    sheet. The verdict, and a split verdict's two parts, have to be on the first
-   screen, so the chrome above them gives up its air and the illustration stamp
-   moves under them: the scores caveat still comes before the evidence. */
+   screen, so the chrome above them gives up its air (the sheet is a column
+   here, so the stamp moves under them). */
 @container cvt-sheet (width < 20rem) {
-  .cvt-detail-sheet > *,
-  .cvt-detail-sheet::after {
-    order: 2;
-  }
-  .cvt-detail-sheet > :is(.cvt-panel-head, .cvt-verdict, .cvt-subverdicts) {
-    order: 0;
-  }
   .cvt-detail-sheet > .cvt-illustrative-note {
-    order: 1;
     letter-spacing: 0;
   }
   /* pinned, the 3-row control stack would cover the verdict it follows */
