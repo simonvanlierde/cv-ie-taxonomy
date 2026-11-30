@@ -991,6 +991,16 @@ html[data-theme="dark"] {
   left: 44px;
   top: 22px;
 }
+/* The map scrolls under the fixed scene index, so there the index sits on a
+   strip of paper from border to border, a mat like the sheet's margin; over the
+   drawing it stays bare ink on the graticule. */
+.cvt-scroll[data-chapter="outro"] .cvt-hud-top {
+  left: 16px;
+  right: 16px;
+  top: 16px;
+  padding: 6px 28px;
+  background: var(--cvt-bg);
+}
 
 /* The scale bar belongs to the drawing: once the stage unpins, its foot would
    float at the top of the closing figure, which prints its own key anyway. */
