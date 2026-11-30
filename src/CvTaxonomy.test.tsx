@@ -139,6 +139,16 @@ describe("detail on the sheet (desktop)", () => {
     expect(history.state?.cvtDetail).not.toBe(entry);
   });
 
+  it("names the open cell in the address bar, and drops it on close", async () => {
+    const user = userEvent.setup();
+    render(<CvTaxonomy debugChapter="Material" />);
+    await user.click(trigger("material-identity"));
+    const region = await screen.findByRole("complementary", { name: /material · identity/i });
+    expect(new URL(location.href).searchParams.get("cell")).toBe("material-identity");
+    await user.click(within(region).getByRole("button", { name: /close details/i }));
+    expect(new URL(location.href).searchParams.has("cell")).toBe(false);
+  });
+
   it("keeps one history entry however many details are opened and closed with ×", async () => {
     const user = userEvent.setup();
     render(<CvTaxonomy debugChapter="Material" />);

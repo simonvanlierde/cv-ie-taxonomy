@@ -321,6 +321,17 @@ export function CvTaxonomy({
       historyEntry.current = null;
     }
   }, [selected]);
+  // The address bar names the open cell, so a reader who copies it shares what
+  // they see and a reload does not reopen a closed detail. Replaced, never
+  // pushed: the entry itself is managed above. Same URL as Copy link builds.
+  useEffect(() => {
+    const url = new URL(location.href);
+    if (selected) {
+      url.searchParams.set("cell", selected.id);
+      url.hash = "";
+    } else url.searchParams.delete("cell");
+    if (url.href !== location.href) history.replaceState(history.state, "", url);
+  }, [selected]);
   useEffect(() => {
     const onPop = () => {
       if (!historyEntry.current || history.state?.cvtDetail === historyEntry.current) return;
