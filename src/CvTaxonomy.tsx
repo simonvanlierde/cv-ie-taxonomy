@@ -92,14 +92,13 @@ function useHeadingsInView(ref: RefObject<HTMLElement | null>, phone: boolean) {
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, [phone]);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: viewport re-measures the row on resize
+  // biome-ignore lint/correctness/useExhaustiveDependencies: viewport re-measures the column on resize
   useEffect(() => {
     const root = ref.current;
     if (!phone || !root || typeof IntersectionObserver === "undefined") return;
-    // the row is sticky, so its foot is a fixed line on screen; off screen (a sheet is open) it covers nothing
-    const covered = Math.round(
-      root.querySelector(".cvt-ind-row")?.getBoundingClientRect().bottom ?? 0,
-    );
+    // the figure and the index row stick to the top, so the column's height is
+    // the line they cover; its layout box keeps that height while a sheet is open
+    const covered = root.querySelector<HTMLElement>(".cvt-stagecol")?.offsetHeight ?? 0;
     const io = new IntersectionObserver(
       (entries) =>
         setInView((previous) => {

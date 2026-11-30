@@ -279,6 +279,24 @@ describe("the phone figure", () => {
     await vi.waitFor(() => expect(claim().dataset.shown).toBe("true"));
   });
 
+  it("repeats the claim after a deep-linked sheet closes", async () => {
+    await page.viewport(390, 844);
+    render(<CvTaxonomy initialCell="product-identity" />);
+    await vi.waitFor(() => expect(scroller().dataset.layout).toBe("phone"));
+    await userEvent.click(screen.getByRole("button", { name: "Close details" }));
+    await vi.waitFor(() => expect(scroller().dataset.panel).not.toBe("open"));
+    const claim = () => document.querySelector(".cvt-hud-claim") as HTMLElement;
+    // the heading's foot just above the index row's foot: under the figure
+    const heading = document.querySelector("#cvt-ch-Product h2") as HTMLElement;
+    const row = (document.querySelector(".cvt-ind-row") as HTMLElement).getBoundingClientRect();
+    window.scrollBy({ top: heading.getBoundingClientRect().bottom - row.bottom + 2 });
+    await vi.waitFor(() => expect(scroller().dataset.chapter).toBe("Product"));
+    await vi.waitFor(() => expect(claim().dataset.shown).toBe("true"));
+    const url = new URL(location.href);
+    url.searchParams.delete("cell");
+    history.replaceState(null, "", url);
+  });
+
   it.each([
     [390, 844],
     [360, 780],
