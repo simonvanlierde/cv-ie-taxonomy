@@ -2372,6 +2372,13 @@ html[data-theme="dark"] {
     font-size: var(--cvt-t-2);
     line-height: 1.3;
   }
+  .cvt-mcell-verdict {
+    display: block;
+    margin-top: 0.15rem;
+    font-family: var(--cvt-mono);
+    letter-spacing: 0.04em;
+    color: var(--cvt-ink-dim);
+  }
   .cvt-mcell b {
     font-family: var(--cvt-display);
     font-size: var(--cvt-t-4);

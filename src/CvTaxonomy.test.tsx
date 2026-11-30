@@ -595,6 +595,19 @@ describe("what each cell is missing", () => {
     },
   );
 
+  it("spells out each letter in a phone list, without saying it twice", () => {
+    render(<CellList scale="Component" onOpen={() => {}} />);
+    const split = screen.getByRole("button", { name: /Component · Structure/ });
+    expect(split.querySelector(".cvt-mcell-verdict")).toHaveTextContent(
+      "Partial / Plausible-but-unvalidated",
+    );
+    // the visible word is hidden from the name, which states the verdict once
+    expect(split).toHaveAccessibleName(
+      /^[^:]*P \/ U Maturity: Partial and Plausible-but-unvalidated\. Open details\.$/,
+    );
+    expect(split).not.toHaveAccessibleName(/unvalidated .*unvalidated/);
+  });
+
   it("does not light the Absent rung for a connections placeholder", async () => {
     const user = userEvent.setup();
     render(<CvTaxonomy debugChapter="Product" />);

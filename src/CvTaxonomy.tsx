@@ -762,6 +762,13 @@ export function CellList({
             <span className="cvt-mcell-info">{info}</span>{" "}
             <span className="cvt-mcell-task">
               {cell.structurallyEmpty ? "answered at the component scale" : cell.task}
+              {/* the phone has no scale bar, so the letter's word rides under the
+                  task; a listener hears it once, in the name's end */}
+              {!cell.structurallyEmpty && (
+                <span className="cvt-mcell-verdict" aria-hidden>
+                  {split ? split.join(" / ") : cell.maturity}
+                </span>
+              )}
             </span>{" "}
             <b>
               {cell.structurallyEmpty
