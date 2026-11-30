@@ -62,6 +62,7 @@ export function neighbour(cell: Cell, step: number): Cell {
 export const maturityName = (cell: Cell) => splitOf(cell)?.join(" and ") ?? cell.maturity;
 
 /** A cell's task as a heading or label; the two structurally empty cells have
- *  no task of their own, and "(structurally empty)" is not a name. */
+ *  no task of their own, and "(structurally empty)" is not a name. Every place
+ *  that names an empty cell uses this pointer, beside the state "Not applicable". */
 export const taskName = (cell: Cell) =>
-  cell.structurallyEmpty ? "Connections are assessed at the parts level" : cell.task;
+  cell.structurallyEmpty ? "Connections are rated in Component · Structure" : cell.task;

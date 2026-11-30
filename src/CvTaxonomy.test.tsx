@@ -2,7 +2,7 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CellList, CvTaxonomy, frameFor, MaturityKey, Outro } from "./CvTaxonomy";
-import { cellById } from "./data/taxonomy";
+import { cellById, taskName } from "./data/taxonomy";
 import { CHAPTER_FRAMES, cameraTransform, VIEW } from "./frames";
 import { matchMediaStub } from "./test-helpers";
 import { flyIntoMap, morphBayIntoDetail, withViewTransition } from "./viewTransitions";
@@ -604,6 +604,31 @@ describe("what each cell is missing", () => {
       expect(button).not.toHaveAccessibleName(/absent/i);
     },
   );
+
+  it("gives the two empty cells one state and one pointer wherever they appear", async () => {
+    const user = userEvent.setup();
+    const pointer = taskName(cellById("product-structure"));
+    render(<CellList scale="Product" onOpen={() => {}} />);
+    render(<CvTaxonomy initialCell="product-structure" />);
+    const detail = await screen.findByRole("complementary", { name: /product · structure/i });
+    expect(within(detail).getByRole("heading", { level: 1 })).toHaveTextContent(pointer);
+    expect(detail).toHaveTextContent("Not applicable");
+    expect(detail).toHaveTextContent("Why this cell is not applicable");
+    const list = document.getElementById("cvt-m-product-structure") as HTMLElement;
+    expect(list).toHaveTextContent(pointer);
+    expect(list).toHaveAccessibleName(/Not applicable/);
+    const bay = document.querySelector('.cvt-mx-cell[data-ghost="true"]') as HTMLElement;
+    expect(bay).toHaveTextContent(pointer);
+    expect(bay).toHaveAccessibleName(new RegExp(`Not applicable\\. ${pointer}`));
+    expect(screen.getByText(/two hatched cells/)).toHaveTextContent(
+      `The two hatched cells are not applicable: c${pointer.slice(1)}`,
+    );
+    await user.click(screen.getByRole("button", { name: /plain table/i }));
+    const row = screen.getByRole("row", { name: /Product Structure/ });
+    expect(row).toHaveTextContent(pointer);
+    expect(row).toHaveTextContent("Not applicable");
+    expect(document.body).not.toHaveTextContent(/no rating/);
+  });
 
   it("spells out each letter in a phone list, without saying it twice", () => {
     render(<CellList scale="Component" onOpen={() => {}} />);

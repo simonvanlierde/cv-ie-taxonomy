@@ -63,6 +63,15 @@ describe("chapter prose is backed by taxonomy.json", () => {
   });
 });
 
+describe("the Component scene's two scores", () => {
+  it("say what each was measured on, without dataset jargon", () => {
+    const drop = SCENE_DROP.Component;
+    const said = `${CHAPTER_COPY.Component.body} ${drop?.fromLabel} ${drop?.toLabel}`;
+    expect(said).not.toMatch(/generalis|first dataset|unseen dataset|on one dataset/i);
+    expect(CHAPTER_COPY.Component.body).toMatch(/trained on/);
+  });
+});
+
 describe("the map's field split", () => {
   it("states the article's 1 measured / 3 inferred / 3 untested split of seven field-bound rows", () => {
     expect(FIELD_SPLIT).toContain("Seven of the eleven assessments have a method to test.");

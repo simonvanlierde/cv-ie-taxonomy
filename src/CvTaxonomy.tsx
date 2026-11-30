@@ -17,6 +17,7 @@ import {
   neighbour,
   SCALES,
   splitOf,
+  taskName,
   taxonomy,
   VERDICT_LETTER,
 } from "./data/taxonomy";
@@ -821,7 +822,7 @@ export function CellList({
             <VerdictSwatch verdict={cell.maturity} split={split} size={20} />
             <span className="cvt-mcell-info">{info}</span>{" "}
             <span className="cvt-mcell-task">
-              {cell.structurallyEmpty ? "answered at the component scale" : cell.task}
+              {taskName(cell)}
               {/* the phone has no scale bar, so the letter's word rides under the
                   task; a listener hears it once, in the name's end */}
               {!cell.structurallyEmpty && (
@@ -934,7 +935,7 @@ function TableView() {
                     <th scope="row">{cell.scale}</th>
                     <td>{cell.informationType}</td>
                     <td>
-                      {cell.structurallyEmpty ? "See Component · Structure" : cell.task}
+                      {taskName(cell)}
                       {sub.label && <span className="cvt-subtask"> · {sub.label}</span>}
                     </td>
                     <td>

@@ -65,7 +65,7 @@ describe("Explorable", () => {
     expect(screen.getByRole("complementary", { name: /component · structure/i })).toHaveFocus();
     // Esc afterwards returns focus to the bay the reader ended on
     await user.keyboard("{Escape}");
-    expect(screen.getByRole("button", { name: /component · structure/i })).toHaveFocus();
+    expect(screen.getByRole("button", { name: /component · structure:/i })).toHaveFocus();
   });
 
   it("closes on Esc and lands focus back on the cell that opened it", async () => {
@@ -100,7 +100,7 @@ describe("Explorable", () => {
     const user = userEvent.setup();
     render(<Explorable />);
 
-    await user.click(screen.getByRole("button", { name: /component · structure/i }));
+    await user.click(screen.getByRole("button", { name: /component · structure:/i }));
     const region = screen.getByRole("complementary", { name: /component · structure/i });
     expect(region).toHaveTextContent("Partial and Plausible-but-unvalidated");
     // the relations sub-task is Plausible-but-unvalidated: its handling is "do not

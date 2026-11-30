@@ -9,7 +9,7 @@ import {
 } from "react";
 import { FIELD_SPLIT } from "./chapters";
 import { DetailBody } from "./Detail";
-import { cellById, cells, maturityName, taxonomy } from "./data/taxonomy";
+import { cellById, cells, maturityName, taskName, taxonomy } from "./data/taxonomy";
 import type { Cell } from "./data/types";
 import { MiniMatrix } from "./MiniMatrix";
 import { RubricCircuit } from "./RubricCircuit";
@@ -147,11 +147,7 @@ export function Explorable({ children }: { children?: ReactNode }) {
               tabIndex={-1}
             >
               <div className="cvt-inline-head">
-                <h3 className="cvt-inline-title">
-                  {selected.structurallyEmpty
-                    ? "Connections are assessed at the parts level"
-                    : selected.task}
-                </h3>
+                <h3 className="cvt-inline-title">{taskName(selected)}</h3>
                 <button
                   type="button"
                   className="cvt-panel-close"
@@ -399,8 +395,8 @@ function MapNotes() {
         </p>
         <p>
           Finding parts and identifying how they attach are rated separately, so ten tasks give
-          eleven assessments. The two hatched cells have no rating of their own: connections are
-          assessed at the parts level.
+          eleven assessments. The two hatched cells are not applicable: connections are rated in
+          Component · Structure.
         </p>
         <p>{FIELD_SPLIT}</p>
         <p>

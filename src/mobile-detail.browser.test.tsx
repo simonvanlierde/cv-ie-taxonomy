@@ -245,7 +245,7 @@ describe("mobile compact evidence", () => {
     await userEvent.click(button(/^Next: /));
     expect(dialog()).toHaveAccessibleName("Product · Structure");
     expect(within(dialog()).getByText("Not applicable")).toBeVisible();
-    expect(within(dialog()).queryByText("Why this cell has no rating")).toBeNull();
+    expect(within(dialog()).queryByText("Why this cell is not applicable")).toBeNull();
     await userEvent.click(button("Read evidence"));
     expect(within(dialog()).getByText(cellById("product-structure").maturityNote)).toBeVisible();
     await userEvent.click(button(/^Previous: /));

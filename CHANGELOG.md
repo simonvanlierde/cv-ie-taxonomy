@@ -47,6 +47,9 @@ Changes follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   in a second paragraph.
 - On phones, the buttons under a task say what they do (**Show less**, **Next: Quantity**),
   and text no longer shows through below them. See [accessibility behaviour](README.md#accessibility).
+- The two hatched cells read the same everywhere: **Not applicable**, with connections
+  rated in Component · Structure. The Component scene says what its ~82% and ~39% were
+  measured on. See [what the page shows](README.md#what-the-page-shows).
 - Verdict letters are spelled out where they appear: on the scale bar for the task
   you point at, under each task in the phone lists, at the foot of the map, and
   in the map's key, which now includes Strong. The split task's chip shows both

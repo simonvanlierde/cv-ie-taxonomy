@@ -366,7 +366,7 @@ export function DetailBody({ cell, compact = false }: { cell: Cell; compact?: bo
         {!compact && (
           <>
             <dl className="cvt-panel-grid">
-              <Row label="Why this cell has no rating" value={cell.maturityNote} />
+              <Row label="Why this cell is not applicable" value={cell.maturityNote} />
             </dl>
             <div className="cvt-panel-foot">
               <ShareLink cellId={cell.id} />
