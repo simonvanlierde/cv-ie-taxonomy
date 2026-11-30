@@ -15,14 +15,20 @@ export function RubricCircuit({ cell }: { cell: Cell }) {
   if (runs.length === 0) return null;
   return (
     <div className="cvt-circuits">
-      {runs.map((run) => (
-        <RunLine key={run.label ?? cell.id} run={run} />
+      {runs.map((run, i) => (
+        // the marks name a sub-task in the deposit's shorthand ("detect/seg");
+        // the reader sees the name the detail already uses for it
+        <RunLine
+          key={run.label ?? cell.id}
+          run={run}
+          name={cell.subVerdicts?.[i]?.label ?? run.label}
+        />
       ))}
     </div>
   );
 }
 
-function RunLine({ run }: { run: Run }) {
+function RunLine({ run, name }: { run: Run; name: string | null }) {
   // the chain dies at its first failure; everything past that carries nothing,
   // which is exactly what the ladder means by "the binding limit"
   const evidenceCarries = run.evidence === "B";
@@ -31,7 +37,7 @@ function RunLine({ run }: { run: Run }) {
 
   return (
     <div className="cvt-circuit">
-      {run.label && <p className="cvt-circuit-sub">{run.label}</p>}
+      {name && <p className="cvt-circuit-sub">{name}</p>}
       <div className="cvt-circuit-run">
         <span className="cvt-circuit-node" aria-hidden />
         <Seg
