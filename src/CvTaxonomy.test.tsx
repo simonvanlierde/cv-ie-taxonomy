@@ -653,7 +653,7 @@ describe("what each cell is missing", () => {
     );
   });
 
-  it("names the rung a chip reads, unless the chip is split", async () => {
+  it("sets data-split on .cvt-instrument only while a split chip is pointed at", async () => {
     const user = userEvent.setup();
     render(<CvTaxonomy debugChapter="Component" />);
     const instrument = document.querySelector(".cvt-instrument");

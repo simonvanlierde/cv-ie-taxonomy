@@ -54,6 +54,14 @@ describe("chapter prose is backed by taxonomy.json", () => {
     expect(CHAPTER_COPY.Product.title).toContain("39.7%");
   });
 
+  it("the Product finding states the same photo counts the scene draws", () => {
+    const { fromCount, toCount } = SCENE_DROP.Product ?? {};
+    for (const count of [fromCount, toCount]) {
+      // "446 of 466 photos" on the scale, "446 of 466 repair photos" in the finding
+      expect(CHAPTER_COPY.Product.finding).toContain(count?.replace(/ photos$/, ""));
+    }
+  });
+
   it("every chapter has a title, a one-sentence finding and a non-empty body", () => {
     for (const scale of SCALES) {
       expect(CHAPTER_COPY[scale].title).toBeTruthy();

@@ -260,9 +260,12 @@ describe("the scene text", () => {
       );
       expect(caveats?.textContent?.length).toBeGreaterThan(80);
       scene.scrollIntoView();
-      await vi.waitFor(() =>
-        expect(lead?.getBoundingClientRect().bottom).toBeLessThanOrEqual(innerHeight),
-      );
+      // on the first screen under the sticky figure, not behind it
+      await vi.waitFor(() => {
+        const r = lead?.getBoundingClientRect();
+        expect(r?.top).toBeGreaterThanOrEqual(sticky().getBoundingClientRect().bottom);
+        expect(r?.bottom).toBeLessThanOrEqual(innerHeight);
+      });
     },
   );
 });
