@@ -2675,9 +2675,17 @@ html[data-theme="dark"] {
   opacity: 0;
   transition: opacity 0.15s;
 }
-/* only for the rung under the pointer: a split cell lights two adjacent rungs,
-   and their names overlapped */
-.cvt-rung:hover .cvt-rung-name {
+/* the long names of the low rungs end at their step, clear of the disclosure */
+.cvt-rung[data-verdict="U"] .cvt-rung-name,
+.cvt-rung[data-verdict="A"] .cvt-rung-name {
+  left: auto;
+  right: 0;
+}
+/* for the rung under the pointer, and for the rung a chip is reading, so a
+   chip's letter is spelled out where the eye already is. A split cell lights
+   two rungs, and their names overlapped, so it names neither. */
+.cvt-rung:hover .cvt-rung-name,
+.cvt-instrument[data-split="false"] .cvt-rung[data-reading="true"] .cvt-rung-name {
   opacity: 1;
 }
 .cvt-rung i {

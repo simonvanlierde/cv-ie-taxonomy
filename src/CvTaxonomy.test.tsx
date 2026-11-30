@@ -605,6 +605,16 @@ describe("what each cell is missing", () => {
     );
   });
 
+  it("names the rung a chip reads, unless the chip is split", async () => {
+    const user = userEvent.setup();
+    render(<CvTaxonomy debugChapter="Component" />);
+    const instrument = document.querySelector(".cvt-instrument");
+    await user.hover(trigger("component-identity"));
+    expect(instrument).toHaveAttribute("data-split", "false");
+    await user.hover(trigger("component-structure"));
+    expect(instrument).toHaveAttribute("data-split", "true");
+  });
+
   it("is in each matrix cell's name, after the letter it shows", () => {
     render(<CvTaxonomy debugChapter="outro" />);
     const cell = document.getElementById("cvt-mx-component-structure") as HTMLElement;

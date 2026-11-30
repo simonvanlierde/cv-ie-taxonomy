@@ -589,7 +589,7 @@ const MaturityInstrument = memo(function MaturityInstrument({
   reading: string;
 }) {
   return (
-    <div className="cvt-instrument" aria-hidden>
+    <div className="cvt-instrument" aria-hidden data-split={reading.includes("|")}>
       <p className="cvt-instrument-head">maturity</p>
       {taxonomy.meta.maturityLevels.map((level) => (
         <p
