@@ -118,6 +118,19 @@ export function chipFrame(id: string): Frame | null {
   return { x: c.x ?? CHIP_RIGHT_EDGE - w, y: c.y - 23, w, h: CHIP_H };
 }
 
+/** Whether the zoom frame only partly holds a chip's plate; the selected chip
+ *  is always held. The chip and its leader fade out together. */
+function chipCropped(plate: Frame, frame: Frame | null, selected: boolean) {
+  return (
+    !!frame &&
+    !selected &&
+    (plate.x < frame.x ||
+      plate.y < frame.y ||
+      plate.x + plate.w > frame.x + frame.w ||
+      plate.y + plate.h > frame.y + frame.h)
+  );
+}
+
 const OCR_TEXT = 'label: "TYP 4212/A"';
 const OCR_W = monoWidth(OCR_TEXT, TAG_FONT) + 10;
 
@@ -329,13 +342,7 @@ function Callout({
   // A chip the frame only half holds shows as a cropped fragment at the figure's
   // edge: fade it out and take it out of the tab order and the pointer's reach.
   // It stays in the accessibility tree.
-  const cropped =
-    !!frame &&
-    !selected &&
-    (plate.x < frame.x ||
-      plate.y < frame.y ||
-      plate.x + plate.w > frame.x + frame.w ||
-      plate.y + plate.h > frame.y + frame.h);
+  const cropped = chipCropped(plate, frame, selected);
   const hid = `cvt-co-${cell.id}`;
   return (
     <button
@@ -890,17 +897,21 @@ export function Fan({
           ? null
           : CHIP_LAYOUT.map(({ id, x, y }) => {
               const lead = LEADS[id];
-              if (!lead) return null;
+              const plate = chipFrame(id);
+              if (!lead || !plate) return null;
               const c = cell(id);
+              // a leader to a chip the zoom has faded out would point at nothing
+              const cropped = chipCropped(plate, frame, focus?.id === id);
               return (
                 <line
                   key={id}
                   className="ov-leader"
+                  data-chip={id}
                   x1={lead[0]}
                   y1={lead[1]}
                   x2={x ?? CHIP_RIGHT_EDGE - 4}
                   y2={y - 6}
-                  style={{ opacity: PRESENCE[c.scale] }}
+                  style={{ opacity: cropped ? 0 : PRESENCE[c.scale] }}
                 />
               );
             })}

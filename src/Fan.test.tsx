@@ -243,4 +243,16 @@ describe("label layout while a detail is open", () => {
     expect(chip(container, "material-quantity").tabIndex).toBe(-1);
     expect(chip(container, "material-condition").style.opacity).not.toBe("0");
   });
+
+  it("fades a leader out with its cropped chip", () => {
+    const { container } = renderFan({ chapter: "Component", frame: FRAMES["component-quantity"] });
+    const leaders = [...container.querySelectorAll<SVGLineElement>(".ov-leader[data-chip]")];
+    const faded = leaders.filter((l) => l.style.opacity === "0");
+    expect(faded.length).toBeGreaterThan(0);
+    for (const l of leaders) {
+      const id = l.getAttribute("data-chip") ?? "";
+      const plate = chip(container, id) as unknown as HTMLElement;
+      expect(l.style.opacity === "0", id).toBe(plate.style.opacity === "0");
+    }
+  });
 });
