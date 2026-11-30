@@ -218,6 +218,8 @@ html[data-theme="dark"] {
    instrument (below) can stop short of it without a second, driftable
    number of its own */
 .cvt-scroll {
+  /* the phone figure's height (PHONE_FIGURE_PCT in theme.ts) */
+  --cvt-fig-h: 40svh;
   --cvt-rail-max: 500px;
   --cvt-rail-gap: clamp(1rem, 2.5vw, 2.5rem);
 
@@ -2297,15 +2299,15 @@ html[data-theme="dark"] {
      grows with the text. */
   .cvt-sticky {
     position: relative;
-    height: 40svh;
+    height: var(--cvt-fig-h);
     padding: 0.5rem 0 5rem;
-    --cvt-stage-h: calc(40svh - 5.5rem);
+    --cvt-stage-h: calc(var(--cvt-fig-h) - 5.5rem);
     background-color: var(--cvt-bg);
     border-bottom: 1px solid var(--cvt-line);
   }
   .cvt-scroll[data-panel="open"] .cvt-stagecol {
     /* Keep the figure's original space so opening and closing cannot shift scroll. */
-    height: 40svh;
+    height: var(--cvt-fig-h);
   }
   .cvt-scroll[data-panel="open"] .cvt-sticky {
     position: fixed;
@@ -2336,7 +2338,7 @@ html[data-theme="dark"] {
     }
     .cvt-scroll:not([data-panel="open"]) .cvt-sticky {
       padding-bottom: 4rem;
-      --cvt-stage-h: calc(40svh - 4.5rem);
+      --cvt-stage-h: calc(var(--cvt-fig-h) - 4.5rem);
     }
   }
   /* At ordinary text size the drawing stands at the left of the figure and the
@@ -2345,11 +2347,11 @@ html[data-theme="dark"] {
      way. Not while a sheet is open (the figure is the sheet's), and not on a
      phone on its side, whose text already sits beside the figure. */
   @container cvt (width >= 20rem) {
-    @media (orientation: portrait), (height > 500px) {
+    @media not ((orientation: landscape) and (max-height: 500px)) {
       .cvt-scroll:not([data-panel="open"]) .cvt-sticky {
         padding-bottom: 0.5rem;
         justify-content: flex-start;
-        --cvt-stage-h: calc(40svh - 1rem);
+        --cvt-stage-h: calc(var(--cvt-fig-h) - 1rem);
         --cvt-fan-w: calc(var(--cvt-stage-h) * 420 / 910);
       }
       .cvt-scroll:not([data-panel="open"]) .cvt-stage {
@@ -2382,7 +2384,7 @@ html[data-theme="dark"] {
   .cvt-chapter,
   .cvt-hero,
   .cvt-mcell {
-    scroll-margin-top: calc(40svh + 1rem);
+    scroll-margin-top: calc(var(--cvt-fig-h) + 1rem);
   }
   .cvt-outro {
     min-height: auto;
@@ -3015,7 +3017,8 @@ html[data-theme="dark"] {
 }
 /* Large text on a phone (200% leaves a 390px phone about 12rem): the verdict has
    to stay on the first screen of the sheet, so the chrome above it gives up its
-   air. rem in a container query follows the reader's text size, not the device. */
+   air. rem in a container query follows the reader's text size, not the device.
+   Its twin for a phone on its side is the `width < 40rem` block below. */
 @container cvt (width < 20rem) {
   .cvt-detail-sheet {
     max-height: calc(100dvh - 0.5rem);

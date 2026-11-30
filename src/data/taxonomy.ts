@@ -51,7 +51,6 @@ export function splitOf(cell: Cell): readonly [Verdict, Verdict] | undefined {
     : [second.maturity, first.maturity];
 }
 
-/** The verdict as words, both sub-verdicts for a compound cell. */
 /** The cell `step` places along its scale's row, wrapping round at either end. */
 export function neighbour(cell: Cell, step: number): Cell {
   const ring = cells.filter((c) => c.scale === cell.scale);
@@ -59,6 +58,7 @@ export function neighbour(cell: Cell, step: number): Cell {
   return ring[(index + step + ring.length) % ring.length] ?? cell;
 }
 
+/** The verdict as words, both sub-verdicts for a compound cell. */
 export const maturityName = (cell: Cell) => splitOf(cell)?.join(" and ") ?? cell.maturity;
 
 /** A cell's task as a heading or label; the two structurally empty cells have

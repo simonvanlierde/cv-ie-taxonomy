@@ -36,17 +36,26 @@ import {
 } from "./frames";
 import { RealPhoto } from "./RealPhoto";
 import { Cite } from "./References";
-import { BREAKPOINT_PX, SCALE_VAR, SURFACE, THEME_VARS, type Theme, VERDICT_VAR } from "./theme";
+import {
+  BREAKPOINT_PX,
+  PHONE_FIGURE_PCT,
+  SCALE_VAR,
+  SURFACE,
+  THEME_VARS,
+  type Theme,
+  VERDICT_VAR,
+} from "./theme";
 import { VerdictSwatch } from "./VerdictSwatch";
 import { flyIntoMap, withViewTransition } from "./viewTransitions";
 
 const isScale = (chapter: Chapter): chapter is Scale => chapter in CHAPTER_COPY;
+const UNDER_FIGURE_PCT = 100 - PHONE_FIGURE_PCT;
 
 /** Which scene the reader is in: the section crossing a line across the
  *  screen. Each scene is a section marked `data-chapter-at`. The line is the
  *  middle of the screen, or on a phone the middle of the text under the sticky
- *  figure (40% of the screen tall). Where IntersectionObserver is missing
- *  (jsdom), the opening scene stands. */
+ *  figure (PHONE_FIGURE_PCT of the screen tall). Where IntersectionObserver is
+ *  missing (jsdom), the opening scene stands. */
 function useActiveChapter(ref: RefObject<HTMLElement | null>, phone: boolean): Chapter {
   const [chapter, setChapter] = useState<Chapter>("hero");
   useEffect(() => {
@@ -59,7 +68,11 @@ function useActiveChapter(ref: RefObject<HTMLElement | null>, phone: boolean): C
           if (entry.isIntersecting && at) setChapter(at);
         }
       },
-      { rootMargin: phone ? "-70% 0px -30% 0px" : "-50% 0px -50% 0px" },
+      {
+        rootMargin: phone
+          ? `-${PHONE_FIGURE_PCT + UNDER_FIGURE_PCT / 2}% 0px -${UNDER_FIGURE_PCT / 2}% 0px`
+          : "-50% 0px -50% 0px",
+      },
     );
     for (const el of root.querySelectorAll("[data-chapter-at]")) io.observe(el);
     return () => io.disconnect();
@@ -68,8 +81,8 @@ function useActiveChapter(ref: RefObject<HTMLElement | null>, phone: boolean): C
 }
 
 /** On a phone, the scenes whose heading is on screen under the sticky figure
- *  (the lower 60% of the screen): the figure repeats a scene's claim only once
- *  its heading has scrolled up out of sight, not right above it. */
+ *  (the lower UNDER_FIGURE_PCT of the screen): the figure repeats a scene's
+ *  claim only once its heading has scrolled up out of sight, not right above it. */
 function useHeadingsInView(ref: RefObject<HTMLElement | null>, phone: boolean) {
   const [inView, setInView] = useState<ReadonlySet<string>>(new Set());
   useEffect(() => {
@@ -88,7 +101,7 @@ function useHeadingsInView(ref: RefObject<HTMLElement | null>, phone: boolean) {
           }
           return next;
         }),
-      { rootMargin: "-40% 0px 0px 0px" },
+      { rootMargin: `-${PHONE_FIGURE_PCT}% 0px 0px 0px` },
     );
     for (const el of root.querySelectorAll(".cvt-chapter h2")) io.observe(el);
     return () => io.disconnect();
