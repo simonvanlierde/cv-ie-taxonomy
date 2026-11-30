@@ -68,7 +68,9 @@ describe("the Component scene's two scores", () => {
     const drop = SCENE_DROP.Component;
     const said = `${CHAPTER_COPY.Component.body} ${drop?.fromLabel} ${drop?.toLabel}`;
     expect(said).not.toMatch(/generalis|first dataset|unseen dataset|on one dataset/i);
-    expect(CHAPTER_COPY.Component.body).toMatch(/trained on/);
+    // the deposit says "one dataset" and "an unseen dataset", not what the model was trained on
+    expect(said).not.toMatch(/trained|familiar/i);
+    expect(CHAPTER_COPY.Component.body).toMatch(/never seen/);
   });
 });
 

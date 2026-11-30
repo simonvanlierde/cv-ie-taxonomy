@@ -25,7 +25,7 @@ export const CHAPTER_COPY: Record<Scale, { title: string; finding: string; body:
     title: "To take a product apart, we need to know how its parts are attached.",
     finding:
       "For disassembling consumer products in general, the review found no shared way to label attachments linked to photos, or general image dataset of those connections.",
-    body: "In one study of teardown photos taken in a lab, software could find and outline parts, but it needs adjusting for each new setting. Tests in working repair shops are still missing. Existing demonstrations cover jointed household objects and toy vehicles. In one study of jointed household objects, all the connections between parts were correctly identified in ~82% of cases on examples like those it was trained on, and ~39% on examples from a collection it had never seen. That checks whether it works on new examples, not how it performs on repair-shop photos.",
+    body: "In one study of teardown photos taken in a lab, software could find and outline parts, but it needs adjusting for each new setting. Tests in working repair shops are still missing. Existing demonstrations cover jointed household objects and toy vehicles. In one study of jointed household objects, all the connections between parts were correctly identified in ~82% of cases on one collection of examples and ~39% on a collection it had never seen. That checks whether it works on new examples, not how it performs on repair-shop photos.",
   },
   Material: {
     title: "A photo shows the surface. Recovery depends on what lies underneath, too.",
@@ -61,7 +61,7 @@ export const SCENE_DROP: Partial<
     toLabel: "at the recycler",
     toCount: "306 of 771 photos",
   },
-  Component: { from: "~82%", fromLabel: "familiar examples", to: "~39%", toLabel: "new examples" },
+  Component: { from: "~82%", fromLabel: "one collection", to: "~39%", toLabel: "a new collection" },
 };
 
 export const cap = (s = "") => s.charAt(0).toUpperCase() + s.slice(1);
