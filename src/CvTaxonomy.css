@@ -2423,6 +2423,10 @@ html[data-theme="dark"] {
   .cvt-ind-row .cvt-ind li:last-child {
     padding-right: 1rem;
   }
+  /* overflow-x: auto clips on both axes, so the ring goes inside the stop */
+  .cvt-ind-row .cvt-ind :is(button, a):focus-visible {
+    outline-offset: -2px;
+  }
   .cvt-outro {
     min-height: auto;
     padding: 3rem 0 6rem;
@@ -3170,8 +3174,10 @@ html[data-theme="dark"] {
       border-bottom: 0;
       --cvt-stage-h: calc(100svh - var(--cvt-ind-h) - 5.5rem);
     }
+    /* one rule, on top: a second one would leave the stops 43px */
     .cvt-ind-row {
       border-top: 1px solid var(--cvt-line);
+      border-bottom: 0;
     }
     .cvt-scroll[data-panel="open"] .cvt-stagecol {
       height: 100svh;

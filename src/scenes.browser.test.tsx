@@ -235,6 +235,42 @@ describe("the phone figure", () => {
     );
   });
 
+  it("draws a focused stop's outline inside the row that clips it", async () => {
+    await page.viewport(390, 844);
+    render(<CvTaxonomy />);
+    await vi.waitFor(() => expect(scroller().dataset.layout).toBe("phone"));
+    const index = screen.getByRole("navigation", { name: "Scenes" });
+    const list = index.querySelector(".cvt-ind") as HTMLElement;
+    // the row scrolls sideways, so it clips on both axes
+    expect(getComputedStyle(list).overflowY).not.toBe("visible");
+    within(index).getByRole("button", { name: "Product" }).focus();
+    await userEvent.keyboard("{Tab}");
+    const stop = within(index).getByRole("button", { name: "Component" });
+    expect(stop).toHaveFocus();
+    const style = getComputedStyle(stop);
+    expect(style.outlineStyle).toBe("solid");
+    const reach = Number.parseFloat(style.outlineOffset) + Number.parseFloat(style.outlineWidth);
+    const r = stop.getBoundingClientRect();
+    const clip = list.getBoundingClientRect();
+    expect(r.top - reach).toBeGreaterThanOrEqual(clip.top);
+    expect(r.bottom + reach).toBeLessThanOrEqual(clip.bottom);
+  });
+
+  it.each([16, 32])("keeps 44px stops in the row on its side at %ipx text", async (px) => {
+    document.documentElement.style.fontSize = `${px}px`;
+    await page.viewport(844, 390);
+    render(<CvTaxonomy />);
+    await vi.waitFor(() => expect(scroller().dataset.layout).toBe("phone"));
+    const index = screen.getByRole("navigation", { name: "Scenes" });
+    const list = (index.querySelector(".cvt-ind") as HTMLElement).getBoundingClientRect();
+    for (const stop of index.querySelectorAll<HTMLElement>("button, a")) {
+      const r = stop.getBoundingClientRect();
+      expect(r.height, stop.textContent ?? "").toBeGreaterThanOrEqual(44);
+      // and not cut off by the row that clips it
+      expect(r.bottom, stop.textContent ?? "").toBeLessThanOrEqual(list.bottom);
+    }
+  });
+
   it("lands focus on the scene's heading from a stop, so Tab goes on into that scene", async () => {
     await page.viewport(390, 844);
     render(<CvTaxonomy />);
