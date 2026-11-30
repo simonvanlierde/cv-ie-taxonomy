@@ -213,21 +213,26 @@ describe("the phone figure", () => {
     }
     expect(index.getBoundingClientRect().top).toBeGreaterThanOrEqual(box(".cvt-sticky").bottom - 1);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(innerWidth);
-    // the stops work, and the current one is in view in the row
-    await userEvent.click(within(index).getByRole("button", { name: "Material" }));
-    // a smooth scroll down a page at double text size outlasts the default second
-    await vi.waitFor(() => expect(scroller().dataset.chapter).toBe("Material"), {
-      timeout: 5000,
-    });
+    // reading on, not pressing a stop: the current stop is scrolled into the row
+    scrollSceneTo("cvt-ch-Material", 0.6);
+    await vi.waitFor(() => expect(scroller().dataset.chapter).toBe("Material"));
     const current = within(index).getByRole("button", { name: "Material" });
     await vi.waitFor(() => expect(current).toHaveAttribute("aria-current", "true"));
+    const row = (index.querySelector(".cvt-ind") as HTMLElement).getBoundingClientRect();
     await vi.waitFor(() => {
       const r = current.getBoundingClientRect();
-      expect(r.left).toBeGreaterThanOrEqual(0);
-      expect(r.right).toBeLessThanOrEqual(innerWidth);
+      expect(r.left).toBeGreaterThanOrEqual(row.left);
+      expect(r.right).toBeLessThanOrEqual(row.right);
+    });
+    // the stops work
+    window.scrollTo({ top: 0 });
+    await userEvent.click(within(index).getByRole("button", { name: "Component" }));
+    // a smooth scroll down a page at double text size outlasts the default second
+    await vi.waitFor(() => expect(scroller().dataset.chapter).toBe("Component"), {
+      timeout: 5000,
     });
     // the scene's heading lands under the index, not behind it
-    const heading = document.querySelector("#cvt-ch-Material h2") as HTMLElement;
+    const heading = document.querySelector("#cvt-ch-Component h2") as HTMLElement;
     await vi.waitFor(() =>
       expect(heading.getBoundingClientRect().top).toBeGreaterThanOrEqual(
         index.getBoundingClientRect().bottom,
@@ -410,7 +415,7 @@ describe("the scale bar", () => {
 
   it("draws Absent as a floor and the unreached Strong as an outline, as the map does", async () => {
     await page.viewport(DESKTOP.w, DESKTOP.h);
-    render(<CvTaxonomy debugChapter="Product" />);
+    render(<CvTaxonomy debugChapter="Material" />);
     await vi.waitFor(() => expect(scroller().dataset.layout).toBe("sheet"));
     const strong = getComputedStyle(swatch("S"));
     const absent = getComputedStyle(swatch("A"));
@@ -424,7 +429,11 @@ describe("the scale bar", () => {
       expect(absent[`border${side}Style`], side).toBe("none");
     }
     // the reading outline still marks it when a chip points at it
-    swatch("A").parentElement?.setAttribute("data-reading", "true");
+    expect(swatch("A").parentElement).toHaveAttribute("data-reading", "false");
+    await userEvent.hover(document.getElementById("cvt-co-material-quantity") as HTMLElement);
+    await vi.waitFor(() =>
+      expect(swatch("A").parentElement).toHaveAttribute("data-reading", "true"),
+    );
     expect(getComputedStyle(swatch("A")).outlineStyle).toBe("solid");
   });
 });

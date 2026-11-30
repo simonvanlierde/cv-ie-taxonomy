@@ -100,6 +100,7 @@ describe("WCAG 2.2 AA (axe)", () => {
     await vi.waitFor(() => expect(document.querySelector(".cvt-mcell")).not.toBeNull());
     expect(await violations()).toEqual([]);
     // label in name (WCAG 2.5.3): a voice user says the verdict they see, word then letter
+    let checked = 0;
     for (const cell of document.querySelectorAll<HTMLElement>(".cvt-mcell")) {
       const verdict = cell.querySelector(".cvt-mcell-verdict")?.textContent;
       if (!verdict) continue;
@@ -107,6 +108,8 @@ describe("WCAG 2.2 AA (axe)", () => {
       expect(cell, cell.id).toHaveAccessibleName(
         new RegExp(shown.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
       );
+      checked++;
     }
+    expect(checked).toBeGreaterThan(0);
   });
 });
