@@ -386,24 +386,34 @@ describe("mobile compact sheet polish", () => {
     expect((note as HTMLElement).getBoundingClientRect().height).toBeLessThan(lineHeight * 2.1);
   });
 
-  it.each([
-    "product-identity",
-    "component-quantity",
-    "component-structure",
-    "component-condition",
-    "product-condition",
-  ] as const)("shows the verdict of %s without scrolling at double text size", async (id) => {
-    document.documentElement.style.fontSize = "32px";
-    await open(id);
-    const sheet = dialog().getBoundingClientRect();
-    // a compound cell's sub-verdicts are part of its verdict
-    const verdict = dialog().querySelector(".cvt-subverdicts, .cvt-verdict strong") as HTMLElement;
-    await vi.waitFor(() => {
-      const line = verdict.getBoundingClientRect();
-      expect(line.top).toBeGreaterThanOrEqual(sheet.top);
-      expect(line.bottom).toBeLessThanOrEqual(Math.min(sheet.bottom, innerHeight));
-    });
-  });
+  it.each(
+    (
+      [
+        "product-identity",
+        "component-quantity",
+        "component-structure",
+        "component-condition",
+        "product-condition",
+      ] as const
+    ).flatMap((id) => [[id, 390, 844] as const, [id, 844, 390] as const]),
+  )(
+    "shows the verdict of %s without scrolling at double text size (%i × %i)",
+    async (id, width, height) => {
+      document.documentElement.style.fontSize = "32px";
+      await open(id, width, height);
+      const sheet = dialog().getBoundingClientRect();
+      // a compound cell's sub-verdicts are part of its verdict; on its side a
+      // 390px sheet holds about twelve lines at this size, so there the
+      // headline verdict that names both has to be on the first screen
+      const verdict = ((width < height && dialog().querySelector(".cvt-subverdicts")) ||
+        dialog().querySelector(".cvt-verdict strong")) as HTMLElement;
+      await vi.waitFor(() => {
+        const line = verdict.getBoundingClientRect();
+        expect(line.top).toBeGreaterThanOrEqual(sheet.top);
+        expect(line.bottom).toBeLessThanOrEqual(Math.min(sheet.bottom, innerHeight));
+      });
+    },
+  );
 
   it("keeps the figure and the sheet one size while stepping through a scale", async () => {
     await open("component-identity");
