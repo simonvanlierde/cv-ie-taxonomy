@@ -42,7 +42,8 @@ Changes follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - On phones, a row of scene names under the drawing shows where you are and
-  goes to each scene. At 200% text the row scrolls sideways.
+  goes to each scene, moving keyboard focus to its heading. At 200% text the
+  row scrolls sideways.
 - On the scale bar, Absent is a dashed floor, as on the map, so it no longer
   looks like an unreached Strong.
 - On a phone turned on its side, both parts of a split verdict show without

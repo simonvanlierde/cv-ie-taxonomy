@@ -265,13 +265,18 @@ export function CvTaxonomy({
   const focus = hovered ?? selected;
 
   /** Scroll a scene into view. The deep link, the chapter stops and a pinned
-   *  scene share it. With `land`, focus then moves to the scene's first chip,
-   *  so a stop behaves like the skip link it is. */
+   *  scene share it. With `land`, focus then moves to the scene's first chip
+   *  (on a phone, its heading), so a stop behaves like the skip link it is. */
   const goToChapter = useCallback(
     (to: Chapter, smooth: boolean, land = false) => {
       const el = rootRef.current?.querySelector<HTMLElement>(`[data-chapter-at="${to}"]`);
       el?.scrollIntoView?.({ behavior: smooth ? "smooth" : "auto", block: "start" });
-      if (!land || isMobile) return;
+      if (!land) return;
+      if (isMobile) {
+        // the heading is in the text column, never inert, so it can take focus at once
+        el?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
+        return;
+      }
       const target = cells.find((c) => c.scale === to && !c.structurallyEmpty);
       if (!target) return;
       const landOn = () => {
@@ -556,7 +561,7 @@ export function CvTaxonomy({
             <SceneIndex
               className="cvt-ind-row"
               chapter={chapter}
-              onGo={(s) => goToChapter(s, !reduceMotion)}
+              onGo={(s) => goToChapter(s, !reduceMotion, true)}
             />
           )}
         </div>
@@ -796,7 +801,8 @@ const Rail = memo(function Rail({
             {/* the text pins while its scene holds the figure, so the two are
                 read together rather than in sequence */}
             <div className="cvt-chapter-inner">
-              <h2>{copy.title}</h2>
+              {/* a focus target for the phone's scene index */}
+              <h2 tabIndex={-1}>{copy.title}</h2>
               <p className="cvt-body">
                 <strong>{copy.finding}</strong>
               </p>

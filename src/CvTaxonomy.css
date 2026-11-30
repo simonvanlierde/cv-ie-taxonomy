@@ -1201,7 +1201,8 @@ html[data-theme="dark"] {
   padding: max(8vh, 72px) 0 10vh;
   scroll-margin-top: 0;
 }
-.cvt-outro:focus {
+.cvt-outro:focus,
+.cvt-chapter h2:focus {
   outline: none;
 }
 /* Align the map with the drawing field. */

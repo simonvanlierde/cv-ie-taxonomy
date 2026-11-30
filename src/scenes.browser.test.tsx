@@ -235,6 +235,21 @@ describe("the phone figure", () => {
     );
   });
 
+  it("lands focus on the scene's heading from a stop, so Tab goes on into that scene", async () => {
+    await page.viewport(390, 844);
+    render(<CvTaxonomy />);
+    await vi.waitFor(() => expect(scroller().dataset.layout).toBe("phone"));
+    const index = screen.getByRole("navigation", { name: "Scenes" });
+    within(index).getByRole("button", { name: "Component" }).focus();
+    await userEvent.keyboard("{Enter}");
+    const scene = document.getElementById("cvt-ch-Component") as HTMLElement;
+    await vi.waitFor(() => expect(document.activeElement).toBe(scene.querySelector("h2")), {
+      timeout: 3000,
+    });
+    await userEvent.keyboard("{Tab}");
+    expect(scene.contains(document.activeElement)).toBe(true);
+  });
+
   it("repeats the claim beside the drawing once its heading has scrolled under the figure", async () => {
     await page.viewport(390, 844);
     render(<CvTaxonomy />);
