@@ -371,9 +371,10 @@ function MapNotes() {
     <div className="cvt-foot">
       <p>
         Ratings come from the paper&rsquo;s Table&nbsp;S2, a review of the literature as of{" "}
-        {taxonomy.meta.scanDate}. Columns ask what something is, how much is there, how it is put
-        together and what condition it is in; rows run from the whole product to its parts and
-        materials. Taller blocks mean stronger evidence.
+        {/* a date breaks at its hyphen otherwise */}
+        <span style={{ whiteSpace: "nowrap" }}>{taxonomy.meta.scanDate}</span>. Columns ask what
+        something is, how much is there, how it is put together and what condition it is in; rows
+        run from the whole product to its parts and materials. Taller blocks mean stronger evidence.
       </p>
       <p>
         No task reaches Strong, the dashed line. Strong needs a method meant for many product types,
