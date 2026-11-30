@@ -335,14 +335,21 @@ export function CvTaxonomy({
   // The next detail reuses that leftover entry instead of pushing another, so
   // there is never more than one.
   // The entry carries a token of its own, so an entry left by an earlier mount
-  // is never mistaken for this one.
+  // is never mistaken for this one, except after a reload: an entry that still
+  // names the cell this mount opened from ?cell= is that detail's own, and gets
+  // a fresh token instead of a second entry.
   const historyEntry = useRef<string | null>(null);
   const lastEntry = useRef<string | null>(null);
   useEffect(() => {
     if (selected && !historyEntry.current) {
       const token = `${Date.now()}-${Math.random()}`;
       const state = { ...history.state, cvtDetail: token };
-      if (lastEntry.current && history.state?.cvtDetail === lastEntry.current) {
+      const reloaded =
+        !lastEntry.current &&
+        history.state?.cvtDetail &&
+        selected.id === initialCell &&
+        new URLSearchParams(location.search).get("cell") === initialCell;
+      if (reloaded || (lastEntry.current && history.state?.cvtDetail === lastEntry.current)) {
         history.replaceState(state, "");
       } else {
         history.pushState(state, "");
@@ -351,7 +358,7 @@ export function CvTaxonomy({
     } else if (!selected) {
       historyEntry.current = null;
     }
-  }, [selected]);
+  }, [selected, initialCell]);
   // The address bar names the open cell, so a reader who copies it shares what
   // they see and a reload does not reopen a closed detail. Replaced, never
   // pushed: the entry itself is managed above. Same URL as Copy link builds.
@@ -365,7 +372,15 @@ export function CvTaxonomy({
   }, [selected]);
   useEffect(() => {
     const onPop = () => {
-      if (!historyEntry.current || history.state?.cvtDetail === historyEntry.current) return;
+      if (historyEntry.current && history.state?.cvtDetail === historyEntry.current) return;
+      // Back or Forward onto an entry whose detail is not open: its ?cell= would
+      // reopen that detail on a reload or in a copied link.
+      const url = new URL(location.href);
+      if (url.searchParams.has("cell")) {
+        url.searchParams.delete("cell");
+        history.replaceState(history.state, "", url);
+      }
+      if (!historyEntry.current) return;
       historyEntry.current = null;
       closeCell();
     };

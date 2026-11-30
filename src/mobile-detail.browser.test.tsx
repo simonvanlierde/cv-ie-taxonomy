@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import axe from "axe-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
@@ -63,7 +63,12 @@ async function open(id = "product-identity", width = 390, height = 844) {
   return opener;
 }
 
+const cellInUrl = () => new URLSearchParams(location.search).get("cell");
+
 afterEach(async () => {
+  const url = new URL(location.href);
+  url.searchParams.delete("cell");
+  history.replaceState(null, "", url);
   document.documentElement.style.fontSize = "";
   await commands.emulateMedia({ reducedMotion: null });
   await page.viewport(1280, 900);
@@ -305,6 +310,49 @@ describe("mobile compact evidence", () => {
     await vi.waitFor(() => expect(dialog()).toHaveFocus());
     expect(button("Read evidence")).toBeVisible();
     expect(history.length).toBe(length);
+  });
+
+  it("drops ?cell= when Forward returns to a closed detail's entry", async () => {
+    await open();
+    history.back();
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    history.forward();
+    await vi.waitFor(() => expect(history.state?.cvtDetail).toBeDefined());
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(cellInUrl()).toBeNull();
+  });
+
+  it("drops ?cell= when Back leaves a closed deep link", async () => {
+    await page.viewport(390, 844);
+    const url = new URL(location.href);
+    url.searchParams.set("cell", "product-identity");
+    history.replaceState(null, "", url);
+    render(<CvTaxonomy initialCell="product-identity" />);
+    await vi.waitFor(() => expect(dialog()).toHaveFocus());
+    await userEvent.click(button("Close details"));
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(cellInUrl()).toBeNull();
+    history.back();
+    await vi.waitFor(() => expect(history.state?.cvtDetail).toBeUndefined());
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(cellInUrl()).toBeNull();
+  });
+
+  it("reuses the open detail's entry after a reload, so one Back closes it", async () => {
+    await open();
+    const length = history.length;
+    expect(cellInUrl()).toBe("product-identity");
+    // a reload keeps the entry's state and URL and mounts afresh from ?cell=
+    cleanup();
+    render(<CvTaxonomy initialCell="product-identity" />);
+    await vi.waitFor(() => expect(dialog()).toHaveFocus());
+    expect(history.length).toBe(length);
+    history.back();
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(history.state?.cvtDetail).toBeUndefined();
+    expect(cellInUrl()).toBeNull();
   });
 
   it("opens a deep-linked empty cell compactly and keeps its scale visible", async () => {
