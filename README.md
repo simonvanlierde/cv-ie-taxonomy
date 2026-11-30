@@ -91,7 +91,8 @@ Use `pnpm test` for unit tests or `pnpm test:browser` for Chromium tests.
 [Contributing](CONTRIBUTING.md) covers issues and pull requests.
 [The changelog](CHANGELOG.md) records changes.
 
-URL parameters: `?cell=component-structure` opens a task's details. Cell IDs use
+URL parameters: `?cell=component-structure` opens a task's details, and the address bar
+shows it while a task is open, so the URL can be copied. Cell IDs use
 `<scale>-<information type>` in lower case. `?theme=dark|light` sets the theme;
 `?scene=2` pins a scene for screenshots (0 is the opening, 4 the map).
 
