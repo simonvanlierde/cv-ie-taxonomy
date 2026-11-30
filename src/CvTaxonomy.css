@@ -2913,7 +2913,7 @@ html[data-theme="dark"] {
    (sources, copy link) sits under the fold with nothing to say so. Its own
    scroll timeline drives a fog of the panel ground along the bottom edge that
    lifts as the reader reaches the end; an engine without scroll timelines, or a
-   detail short enough not to scroll, shows nothing — which is the status quo. */
+   detail short enough not to scroll, shows nothing. */
 @supports (animation-timeline: scroll()) {
   .cvt-detail::after {
     content: "";
@@ -2925,6 +2925,10 @@ html[data-theme="dark"] {
     margin: -64px 0 0;
     background: linear-gradient(to bottom, transparent, var(--cvt-panel));
     pointer-events: none;
+    /* A detail too short to scroll has an inactive timeline, which leaves the
+       animation without effect: hidden here, the fog cannot settle over its
+       last line (the link back to the start). */
+    opacity: 0;
     animation: cvt-more-below linear both;
     animation-timeline: scroll(nearest);
   }

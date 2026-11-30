@@ -345,3 +345,33 @@ describe("the scale bar", () => {
     expect(getComputedStyle(swatch("A")).outlineStyle).toBe("solid");
   });
 });
+
+describe("the desktop detail's foot", () => {
+  afterEach(() => {
+    const url = new URL(location.href);
+    url.searchParams.delete("cell");
+    history.replaceState(null, "", url);
+  });
+
+  it.each(["material-structure", "component-structure"])(
+    "leaves the link back to the start in full ink in %s",
+    async (id) => {
+      await page.viewport(1440, 900);
+      render(<CvTaxonomy initialCell={id} />);
+      const back = await vi.waitFor(() =>
+        screen.getByRole("button", { name: "Go to the start of the page" }),
+      );
+      const detail = back.closest(".cvt-detail") as HTMLElement;
+      // a detail that scrolls still shows the fog at its top
+      if (detail.scrollHeight > detail.clientHeight) {
+        await vi.waitFor(() =>
+          expect(Number(getComputedStyle(detail, "::after").opacity)).toBeGreaterThan(0.5),
+        );
+      }
+      detail.scrollTop = detail.scrollHeight;
+      // the fog says there is more below; at the end, or with nothing to
+      // scroll, it is gone and does not lie over the last line
+      await vi.waitFor(() => expect(getComputedStyle(detail, "::after").opacity).toBe("0"));
+    },
+  );
+});
