@@ -2332,6 +2332,18 @@ html[data-theme="dark"] {
   .cvt-scroll[data-panel="open"] .cvt-hud .cvt-illustrative-scores {
     display: none;
   }
+  /* Held upright, the open sheet states the whole caveat, stamp included, so
+     the figure above it drops its band and is all drawing: at 200% text the
+     band alone was taller than the room the sheet leaves. */
+  @media not ((orientation: landscape) and (max-height: 500px)) {
+    .cvt-scroll[data-panel="open"] .cvt-hud {
+      display: none;
+    }
+    .cvt-scroll[data-panel="open"] .cvt-sticky {
+      padding-bottom: 0.5rem;
+      --cvt-stage-h: calc(100dvh - var(--cvt-detail-height, 0px) - 1rem);
+    }
+  }
   /* At large text (200% leaves a 390px phone about 12rem) the scores line would
      take a third of the figure from the drawing; the stamp stays, and an open
      sheet states the scores caveat. The band shrinks to hold the stamp, which
@@ -3025,6 +3037,8 @@ html[data-theme="dark"] {
   /* the phone's own idiom for a surface sliding up over a page — the same
      radius the peek sheet under it carries; the exception stops at the breakpoint */
   border-radius: 16px 16px 0 0;
+  /* its content gives way by the sheet's own width (the cvt-sheet block) */
+  container: cvt-sheet / inline-size;
 }
 .cvt-detail-sheet[data-expanded="true"] {
   max-height: calc(100dvh - 1rem);
@@ -3046,29 +3060,18 @@ html[data-theme="dark"] {
 .cvt-probe .cvt-glyphbox {
   view-transition-name: none;
 }
-/* Large text on a phone (200% leaves a 390px phone about 12rem): the verdict has
-   to stay on the first screen of the sheet, so the chrome above it gives up its
-   air. rem in a container query follows the reader's text size, not the device.
-   Its twin for a phone on its side is the `width < 40rem` block below. */
+/* Large text on a phone (200% leaves a 390px phone about 12rem). rem in a
+   container query follows the reader's text size, not the device. What the
+   sheet's content gives way is the `cvt-sheet` block further down, shared with
+   a phone on its side. */
 @container cvt (width < 20rem) {
+  /* a fifth of the screen stays the drawing's, so the reader still sees what
+     the sheet is about; the sheet scrolls under that */
   .cvt-detail-sheet {
-    max-height: calc(100dvh - 0.5rem);
+    max-height: 80dvh;
+    display: flex;
+    flex-direction: column;
     padding-inline: 0.7rem;
-  }
-  /* pinned, the 3-row control stack would cover the verdict it follows */
-  .cvt-detail-sheet .cvt-detail-controls {
-    position: static;
-  }
-  /* the dialog is already named "scale · information type", and the figure shows it */
-  .cvt-detail-sheet .cvt-panel-scale {
-    display: none;
-  }
-  .cvt-detail-sheet .cvt-illustrative-note {
-    letter-spacing: 0;
-  }
-  /* a compound cell's sub-verdicts are part of its verdict, and fit only without this air */
-  .cvt-detail-sheet .cvt-verdict {
-    margin-bottom: 0.5rem;
   }
 }
 .cvt-detail-sheet h2 {
@@ -3167,72 +3170,13 @@ html[data-theme="dark"] {
       scroll-margin-top: 1rem;
     }
     /* Large text on its side (200% leaves an 844px phone about 26rem): the
-       half-width sheet is as narrow as the portrait one at 20rem, so the same
-       chrome gives way and the verdict stays on its first screen. The
-       illustration stamp moves under the verdict: the figure beside the sheet
-       carries it too, and four mono lines over the verdict push it off. */
+       half-width sheet is as narrow as the portrait one at 20rem, so the
+       `cvt-sheet` block below applies to both. */
     @container cvt (width < 40rem) {
       .cvt-detail-sheet {
         display: flex;
         flex-direction: column;
-        padding-inline: 0.7rem;
-      }
-      .cvt-detail-sheet > *,
-      .cvt-detail-sheet::after {
-        order: 2;
-      }
-      .cvt-detail-sheet > :is(.cvt-panel-head, .cvt-verdict, .cvt-subverdicts) {
-        order: 0;
-      }
-      .cvt-detail-sheet > .cvt-illustrative-note {
-        order: 1;
-      }
-      .cvt-detail-sheet .cvt-detail-controls {
-        position: static;
-      }
-      .cvt-detail-sheet .cvt-panel-scale {
-        display: none;
-      }
-      /* a longest title wraps to six lines at the verdict's size; one step
-         down, the verdict is the largest line on the sheet */
-      .cvt-detail-sheet h2 {
-        font-size: var(--cvt-t-3);
-      }
-      .cvt-detail-sheet .cvt-panel-head {
-        margin-bottom: 0.4rem;
-      }
-      /* A split verdict and its two parts have to share about twelve lines
-         with the title: the headline steps down to the title's size and the
-         list sets solid in the sans, so both parts show on the first screen. */
-      .cvt-detail-sheet {
-        padding-top: 0.5rem;
-      }
-      .cvt-detail-sheet h2 {
-        line-height: 1.15;
-      }
-      /* the swatch stands in the first line, and the rest runs under it */
-      .cvt-detail-sheet .cvt-verdict {
-        display: flow-root;
-        padding: 0.3rem 0;
-        margin-bottom: 0.3rem;
-      }
-      .cvt-detail-sheet .cvt-verdict .cvt-glyphbox {
-        float: left;
-        margin-right: 0.5rem;
-      }
-      .cvt-detail-sheet .cvt-verdict strong {
-        font-size: var(--cvt-t-3);
-        line-height: 1.2;
-      }
-      .cvt-detail-sheet .cvt-subverdicts {
-        gap: 0.1rem;
-        margin-bottom: 0.5rem;
-      }
-      /* the mono's wide advance wraps each part to three lines here; the
-         sans holds the same words in two */
-      .cvt-detail-sheet .cvt-subverdicts li {
-        font-family: var(--cvt-sans);
-        line-height: 1.2;
+        padding: 0.5rem 0.7rem var(--cvt-sheet-foot);
       }
       /* as in portrait at large text: the stamp stays, the scores line gives
          its height to the drawing */
@@ -3240,6 +3184,67 @@ html[data-theme="dark"] {
         display: none;
       }
     }
+  }
+}
+
+/* A sheet under 20rem: large text on a phone held upright (the full-width
+   sheet) or on its side (the half-width one), which are the same 20rem of
+   sheet. The verdict, and a split verdict's two parts, have to be on the first
+   screen, so the chrome above them gives up its air and the illustration stamp
+   moves under them: the scores caveat still comes before the evidence. */
+@container cvt-sheet (width < 20rem) {
+  .cvt-detail-sheet > *,
+  .cvt-detail-sheet::after {
+    order: 2;
+  }
+  .cvt-detail-sheet > :is(.cvt-panel-head, .cvt-verdict, .cvt-subverdicts) {
+    order: 0;
+  }
+  .cvt-detail-sheet > .cvt-illustrative-note {
+    order: 1;
+    letter-spacing: 0;
+  }
+  /* pinned, the 3-row control stack would cover the verdict it follows */
+  .cvt-detail-sheet .cvt-detail-controls {
+    position: static;
+  }
+  /* the dialog is already named "scale · information type" */
+  .cvt-detail-sheet .cvt-panel-scale {
+    display: none;
+  }
+  /* a longest title wraps to six lines at the verdict's size; one step down,
+     and the verdict at the same size, title, verdict and parts share the
+     first screen */
+  .cvt-detail-sheet h2 {
+    font-size: var(--cvt-t-3);
+    line-height: 1.15;
+  }
+  .cvt-detail-sheet .cvt-panel-head {
+    margin-bottom: 0.4rem;
+  }
+  /* the swatch stands in the first line, and the rest runs under it */
+  .cvt-detail-sheet .cvt-verdict {
+    display: flow-root;
+    padding: 0.3rem 0;
+    margin-bottom: 0.3rem;
+  }
+  .cvt-detail-sheet .cvt-verdict .cvt-glyphbox {
+    float: left;
+    margin-right: 0.5rem;
+  }
+  .cvt-detail-sheet .cvt-verdict strong {
+    font-size: var(--cvt-t-3);
+    line-height: 1.2;
+  }
+  .cvt-detail-sheet .cvt-subverdicts {
+    gap: 0.1rem;
+    margin-bottom: 0.5rem;
+  }
+  /* the mono's wide advance wraps each part to three lines here; the sans
+     holds the same words in two */
+  .cvt-detail-sheet .cvt-subverdicts li {
+    font-family: var(--cvt-sans);
+    line-height: 1.2;
   }
 }
 

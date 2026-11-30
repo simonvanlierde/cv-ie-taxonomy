@@ -531,9 +531,32 @@ describe("mobile compact sheet polish", () => {
     await vi.waitFor(() => {
       const stage = rect(".cvt-stage");
       expect(stage.top).toBeGreaterThanOrEqual(rect(".cvt-sticky").top);
-      expect(stage.bottom).toBeLessThanOrEqual(rect(".cvt-hud-foot").top + 1);
+      // held upright the sheet carries the stamp and the figure has no band
+      const floor = w < h ? rect(".cvt-sticky").bottom : rect(".cvt-hud-foot").top;
+      expect(stage.bottom).toBeLessThanOrEqual(floor + 1);
     });
+    if (w < h) expect(document.querySelector(".cvt-hud")).not.toBeVisible();
   });
+
+  it.each([
+    ["component-structure", 390, 844],
+    ["component-structure", 360, 780],
+    ["product-identity", 360, 780],
+  ] as const)(
+    "shows some of the drawing above the open %s at %i × %i and double text size",
+    async (id, width, height) => {
+      document.documentElement.style.fontSize = "32px";
+      await open(id, width, height);
+      await vi.waitFor(() => {
+        const stage = rect(".cvt-stage");
+        const sheet = dialog().getBoundingClientRect();
+        expect(stage.top).toBeGreaterThanOrEqual(0);
+        expect(stage.bottom).toBeLessThanOrEqual(sheet.top + 1);
+        // a recognisable fan, not a sliver: an eighth of the screen
+        expect(stage.height).toBeGreaterThanOrEqual(height / 8);
+      });
+    },
+  );
 
   it("runs the expanded sheet to the foot of the screen on its side", async () => {
     await open("component-structure", 844, 390);

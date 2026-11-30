@@ -49,6 +49,9 @@ Changes follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   show without scrolling.
 - On desktop, **Go to the start of the page** at the foot of a short task
   detail is no longer faded out.
+- At 200% text on a phone held upright, an open task leaves a fifth of the
+  screen to the drawing; the task states the illustration note, so the drawing
+  above no longer repeats it.
 - On phones, the drawing takes two fifths of the screen, not three, and the
   scene's finding stays beside it while you read.
 - Each scene's text now opens with its finding in bold, and its caveats follow
