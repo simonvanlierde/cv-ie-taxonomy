@@ -473,8 +473,8 @@ export function CvTaxonomy({
                     }
                   />
                 )}
-                {/* the phone's figure band has no room under the drawing; its detail sheet says it */}
-                <IllustrativeDisclosure scores={!isMobile} />
+                {/* the phone's drawing shows mock scores too, so its band carries the short caveat */}
+                <IllustrativeDisclosure scores short={isMobile} />
               </div>
             </div>
           </div>
