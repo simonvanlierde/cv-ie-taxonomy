@@ -21,8 +21,8 @@ describe("chapter prose is backed by taxonomy.json", () => {
       .map((c) => c.maturityNote)
       .join(" ");
 
-    const { title, body } = CHAPTER_COPY[scale];
-    for (const figure of percentages(`${title} ${body}`)) {
+    const { title, finding, body } = CHAPTER_COPY[scale];
+    for (const figure of percentages(`${title} ${finding} ${body}`)) {
       expect(notes, `${scale} chapter cites ${figure}%, absent from taxonomy.json`).toContain(
         `${figure}%`,
       );
@@ -54,9 +54,10 @@ describe("chapter prose is backed by taxonomy.json", () => {
     expect(CHAPTER_COPY.Product.title).toContain("39.7%");
   });
 
-  it("every chapter has a title and a non-empty body", () => {
+  it("every chapter has a title, a one-sentence finding and a non-empty body", () => {
     for (const scale of SCALES) {
       expect(CHAPTER_COPY[scale].title).toBeTruthy();
+      expect(CHAPTER_COPY[scale].finding.split(/(?<=\.)\s+/)).toHaveLength(1);
       expect(CHAPTER_COPY[scale].body.length).toBeGreaterThan(80);
     }
   });

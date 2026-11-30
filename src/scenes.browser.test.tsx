@@ -215,3 +215,29 @@ describe("the phone figure", () => {
     );
   });
 });
+
+describe("the scene text", () => {
+  it.each(["Product", "Component", "Material"] as const)(
+    "leads the %s scene with its finding in one emphasised sentence, on the first screen",
+    async (scale) => {
+      await page.viewport(390, 844);
+      render(<CvTaxonomy />);
+      await vi.waitFor(() => expect(scroller().dataset.layout).toBe("phone"));
+      const scene = document.getElementById(`cvt-ch-${scale}`) as HTMLElement;
+      const [lead, caveats, ...rest] = scene.querySelectorAll<HTMLElement>(".cvt-body");
+      expect(rest).toHaveLength(0);
+      // the finding is the whole first paragraph, one sentence, in strong
+      const finding = lead?.querySelector("strong");
+      expect(finding?.textContent).toBe(lead?.textContent);
+      expect(finding?.textContent?.split(/(?<=\.)\s+/)).toHaveLength(1);
+      expect(Number(getComputedStyle(finding as HTMLElement).fontWeight)).toBeGreaterThanOrEqual(
+        600,
+      );
+      expect(caveats?.textContent?.length).toBeGreaterThan(80);
+      scene.scrollIntoView();
+      await vi.waitFor(() =>
+        expect(lead?.getBoundingClientRect().bottom).toBeLessThanOrEqual(innerHeight),
+      );
+    },
+  );
+});

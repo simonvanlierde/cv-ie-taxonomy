@@ -1172,6 +1172,14 @@ html[data-theme="dark"] {
   max-width: 46ch;
   margin: 0;
 }
+/* the scene's finding leads in full ink; its caveats follow in the dim body */
+.cvt-body strong {
+  font-weight: 600;
+  color: var(--cvt-ink);
+}
+.cvt-body + .cvt-body {
+  margin-top: 0.75em;
+}
 
 /* per-chapter cell list: mobile fallback only */
 .cvt-mgroup {

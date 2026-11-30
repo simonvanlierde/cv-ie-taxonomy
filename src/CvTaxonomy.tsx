@@ -718,6 +718,9 @@ const Rail = memo(function Rail({
                 read together rather than in sequence */}
             <div className="cvt-chapter-inner">
               <h2>{copy.title}</h2>
+              <p className="cvt-body">
+                <strong>{copy.finding}</strong>
+              </p>
               <p className="cvt-body">{copy.body}</p>
               {scale === "Product" && (
                 <Cite
