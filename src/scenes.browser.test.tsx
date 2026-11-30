@@ -320,3 +320,28 @@ describe("the scene text", () => {
     },
   );
 });
+
+describe("the scale bar", () => {
+  const swatch = (letter: string) =>
+    document.querySelector(`.cvt-rung[data-verdict="${letter}"] i`) as HTMLElement;
+
+  it("draws Absent as a floor and the unreached Strong as an outline, as the map does", async () => {
+    await page.viewport(DESKTOP.w, DESKTOP.h);
+    render(<CvTaxonomy debugChapter="Product" />);
+    await vi.waitFor(() => expect(scroller().dataset.layout).toBe("sheet"));
+    const strong = getComputedStyle(swatch("S"));
+    const absent = getComputedStyle(swatch("A"));
+    // Strong: the shelf no task reaches, dashed all round
+    for (const side of ["Top", "Right", "Bottom", "Left"] as const) {
+      expect(strong[`border${side}Style`], side).toBe("dashed");
+    }
+    // Absent: open ground on a dashed floor, no box
+    expect(absent.borderBottomStyle).toBe("dashed");
+    for (const side of ["Top", "Right", "Left"] as const) {
+      expect(absent[`border${side}Style`], side).toBe("none");
+    }
+    // the reading outline still marks it when a chip points at it
+    swatch("A").parentElement?.setAttribute("data-reading", "true");
+    expect(getComputedStyle(swatch("A")).outlineStyle).toBe("solid");
+  });
+});

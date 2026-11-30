@@ -2850,8 +2850,11 @@ html[data-theme="dark"] {
 .cvt-rung[data-claimed="false"] i {
   border-style: dashed;
 }
+/* Absent is open ground on a dashed floor, as its bay on the map is, so it
+   does not read as one more unreached Strong; the box stays for the outline */
 .cvt-rung[data-verdict="A"] i {
-  border-style: dashed;
+  border-style: none none dashed;
+  border-bottom-width: 1.5px;
 }
 /* the instrument takes a reading: the rung of the cell under the pointer or
    focus is drawn in full ink and its swatch ruled hard, so the reader's eye can
