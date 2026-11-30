@@ -83,10 +83,9 @@ export function RubricKey() {
   return (
     <p className="cvt-rubric-key">
       The first mark describes the evidence. <b>B</b>: a general method tested on these or similar
-      products.
-      <b>N</b>: tested on one type of object only. <b>C</b>: an idea or evidence from a related
-      field. <b>–</b>: no direct method. The next two marks check whether it works on photos taken
-      after use and whether it is in use for this task. A ✓ means yes; a ✗ means no. The small
+      products. <b>N</b>: tested on one type of object only. <b>C</b>: an idea or evidence from a
+      related field. <b>–</b>: no direct method. The next two marks check whether it works on photos
+      taken after use and whether it is in use for this task. A ✓ means yes; a ✗ means no. The small
       letters explain a ✗ for field photos: ✗ᵐ means performance was measured and fell short, ✗ᵃ
       means limits are inferred from related research, and ✗ᵘ means it has not been tested.
     </p>

@@ -821,6 +821,13 @@ describe("the plain table", () => {
     expect(table).toHaveAccessibleDescription(/^The first mark describes the evidence\./);
     expect(table.querySelector("caption")).not.toHaveTextContent(/first mark/);
   });
+
+  it("keeps a space between the key's sentences", () => {
+    render(<Outro />);
+    expect(document.getElementById("cvt-table-key")).toHaveTextContent(
+      /similar products\. N: tested on one type/,
+    );
+  });
 });
 
 describe("the map caption", () => {
