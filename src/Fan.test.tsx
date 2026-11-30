@@ -190,6 +190,12 @@ describe("chip names", () => {
     const parts = [...chip(container, "component-structure").children].map((el) => el.textContent);
     expect(label.startsWith(`${parts.filter(Boolean).join(" ")}.`)).toBe(true);
   });
+
+  it("show both verdicts on a split cell, as the map does", () => {
+    const { container } = renderFan();
+    const letter = chip(container, "component-structure").querySelector(".cvt-co-letter");
+    expect(letter).toHaveTextContent("P / U");
+  });
 });
 
 describe("chip read-outs", () => {
