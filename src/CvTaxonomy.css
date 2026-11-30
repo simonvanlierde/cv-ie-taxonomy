@@ -1188,6 +1188,25 @@ html[data-theme="dark"] {
 .cvt-explorable-col {
   min-width: 0;
 }
+/* the letter key at the figure's foot, set like the column heads */
+.cvt-mx-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.2rem;
+  margin: 0.8rem 0 0;
+  font-family: var(--cvt-mono);
+  font-size: var(--cvt-t-2);
+  letter-spacing: 0.04em;
+  color: var(--cvt-ink-dim);
+}
+.cvt-mx-legend span {
+  white-space: nowrap;
+}
+.cvt-mx-legend b {
+  color: var(--cvt-ink);
+  font-family: var(--cvt-display);
+  font-weight: 700;
+}
 /* the matrix's own min-width would otherwise force its track wider than the
    canvas */
 .cvt-explorable-grid {
