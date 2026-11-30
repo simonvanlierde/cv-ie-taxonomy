@@ -804,6 +804,15 @@ describe("the map key", () => {
   });
 });
 
+describe("the plain table", () => {
+  it("keeps the rubric key out of its scroll box, as the table's description", () => {
+    render(<Outro />);
+    const table = document.querySelector(".cvt-tablewrap table") as HTMLElement;
+    expect(table).toHaveAccessibleDescription(/^The first mark describes the evidence\./);
+    expect(table.querySelector("caption")).not.toHaveTextContent(/first mark/);
+  });
+});
+
 describe("the map caption", () => {
   it("keeps contribution guidance and its privacy warning in one closed disclosure", () => {
     render(<Outro />);

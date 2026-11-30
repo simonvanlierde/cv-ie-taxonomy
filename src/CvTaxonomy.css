@@ -1784,7 +1784,8 @@ html[data-theme="dark"] {
   min-width: 720px;
   font-size: var(--cvt-t-2);
 }
-.cvt-tablewrap caption {
+.cvt-tablewrap caption,
+.cvt-table-key {
   /* above the table: the rubric key is read before the marks column it decodes */
   caption-side: top;
   padding-bottom: 0.8rem;

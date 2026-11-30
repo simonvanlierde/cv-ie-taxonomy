@@ -855,12 +855,14 @@ function TableView() {
             <CloseIcon />
           </button>
         </div>
+        {/* outside the table's scroll box, so the key wraps to the dialog's
+            width instead of running the table's 720px */}
+        <div className="cvt-table-key" id="cvt-table-key">
+          <RubricKey />
+        </div>
         <div className="cvt-tablewrap">
-          <table>
-            <caption>
-              Table S2 as text. A cell with two sub-tasks has a row each.
-              <RubricKey />
-            </caption>
+          <table aria-describedby="cvt-table-key">
+            <caption>Table S2 as text. A cell with two sub-tasks has a row each.</caption>
             <thead>
               <tr>
                 <th scope="col">Scale</th>
