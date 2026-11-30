@@ -1372,10 +1372,11 @@ html[data-theme="dark"] {
 .cvt-mx-cell {
   position: relative;
   display: block;
-  height: 162px;
-  /* four lines under the floor: the split cell's gap words are the longest,
+  /* the block's travel stays 90px; the floor below it grew a line */
+  height: 182px;
+  /* five lines under the floor: the split cell's gap words are the longest,
      and a label that climbs into its own block is unreadable */
-  --cvt-mx-floor: 4.5rem;
+  --cvt-mx-floor: 5.75rem;
   padding: 0 0 var(--cvt-mx-floor);
   background: none;
   border: 0;
@@ -1519,12 +1520,12 @@ html[data-theme="dark"] {
   letter-spacing: 0.02em;
   color: var(--cvt-ink-dim);
   min-width: 0;
-  /* the cell only budgets four lines under the floor (see .cvt-mx-cell); a
+  /* the cell only budgets five lines under the floor (see .cvt-mx-cell); a
      name long enough to outrun that clips clean here rather than bleeding
      into the row below */
   display: -webkit-box;
-  -webkit-line-clamp: 4;
-  line-clamp: 4;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
