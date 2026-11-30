@@ -636,9 +636,9 @@ describe("what each cell is missing", () => {
     expect(split.querySelector(".cvt-mcell-verdict")).toHaveTextContent(
       "Partial / Plausible-but-unvalidated",
     );
-    // the visible word is hidden from the name, which states the verdict once
+    // the name is the visible text, which states the verdict once
     expect(split).toHaveAccessibleName(
-      /^[^:]*P \/ U Maturity: Partial and Plausible-but-unvalidated\. Open details\.$/,
+      /^[^:]*Partial \/ Plausible-but-unvalidated P \/ U Open details\.$/,
     );
     expect(split).not.toHaveAccessibleName(/unvalidated .*unvalidated/);
   });

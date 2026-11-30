@@ -820,7 +820,6 @@ export function CellList({
         const hid = `cvt-m-${cell.id}`;
         // a compound cell shows both sub-task verdicts, as the matrix does
         const split = splitOf(cell);
-        const maturity = split ? split.join(" and ") : cell.maturity;
         return (
           <button
             key={cell.id}
@@ -831,19 +830,20 @@ export function CellList({
             onClick={() => onOpen(cell, hid)}
           >
             {/* the name is the visible text, in order, with the scale before it
-                and the verdict after it for a listener: a voice user says what
-                they see */}
+                for a listener: a voice user says what they see */}
             <span className="cvt-sr">{scale} ·</span>{" "}
             <VerdictSwatch verdict={cell.maturity} split={split} size={20} />
             <span className="cvt-mcell-info">{info}</span>{" "}
             <span className="cvt-mcell-task">
               {taskName(cell)}
-              {/* the phone has no scale bar, so the letter's word rides under the
-                  task; a listener hears it once, in the name's end */}
+              {/* the phone has no scale bar, so the letter's word rides under the task */}
               {!cell.structurallyEmpty && (
-                <span className="cvt-mcell-verdict" aria-hidden>
-                  {split ? split.join(" / ") : cell.maturity}
-                </span>
+                <>
+                  {" "}
+                  <span className="cvt-mcell-verdict">
+                    {split ? split.join(" / ") : cell.maturity}
+                  </span>
+                </>
               )}
             </span>{" "}
             <b>
@@ -854,7 +854,7 @@ export function CellList({
                   : VERDICT_LETTER[cell.maturity]}
             </b>{" "}
             <span className="cvt-sr">
-              {cell.structurallyEmpty ? "Not applicable" : `Maturity: ${maturity}`}. Open details.
+              {cell.structurallyEmpty && "Not applicable. "}Open details.
             </span>
           </button>
         );
