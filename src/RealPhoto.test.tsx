@@ -28,7 +28,7 @@ async function openWithPhoto(model: RealModel) {
   const user = userEvent.setup();
   const view = render(<RealPhoto scale="Component" model={model} />);
   await user.click(screen.getByRole("button", { name: /try your own photo/i }));
-  await user.upload(screen.getByLabelText(/use your own photo/i), photo());
+  await user.upload(screen.getByLabelText(/choose a photo/i), photo());
   return { user, view };
 }
 
@@ -75,7 +75,7 @@ describe("real-model mode", () => {
     render(<RealPhoto scale="Material" model={fake(vi.fn())} />);
     await user.click(screen.getByRole("button", { name: /try your own photo/i }));
     expect(screen.getByText(/no example photo is available/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/use your own photo/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/choose a photo/i)).toBeInTheDocument();
   });
 
   it("runs on the reader's photo and labels the result as one photo, not a test of reliability", async () => {
@@ -176,7 +176,7 @@ describe("a run belongs to its photo", () => {
     const model = deferred();
     const { user } = await openWithPhoto(fake(model.run));
     await user.click(screen.getByRole("button", { name: /analyse photo/i }));
-    await user.upload(screen.getByLabelText(/use another photo/i), photo());
+    await user.upload(screen.getByLabelText(/choose another photo/i), photo());
     model.release(answer);
     await new Promise((r) => setTimeout(r, 0));
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
@@ -192,7 +192,7 @@ describe("a run belongs to its photo", () => {
     );
     const { user } = await openWithPhoto(fake(run));
     await user.click(screen.getByRole("button", { name: /analyse photo/i }));
-    await user.upload(screen.getByLabelText(/use another photo/i), photo());
+    await user.upload(screen.getByLabelText(/choose another photo/i), photo());
     fail(new Error("too late"));
     await new Promise((r) => setTimeout(r, 0));
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
@@ -232,7 +232,7 @@ describe("a run belongs to its photo", () => {
 
   it("frees each photo's object URL when it is replaced, and the last on close", async () => {
     const { user, view } = await openWithPhoto(fake(vi.fn()));
-    await user.upload(screen.getByLabelText(/use another photo/i), photo());
+    await user.upload(screen.getByLabelText(/choose another photo/i), photo());
     expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:photo-1");
     view.unmount();
     expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:photo-2");
@@ -261,7 +261,7 @@ describe("photo limits", () => {
     const user = userEvent.setup({ applyAccept: false });
     render(<RealPhoto scale="Component" model={fake(vi.fn())} />);
     await user.click(screen.getByRole("button", { name: /try your own photo/i }));
-    return { user, input: screen.getByLabelText(/use your own photo/i) };
+    return { user, input: screen.getByLabelText(/choose a photo/i) };
   };
 
   it("rejects a file that is not an image", async () => {
