@@ -7,7 +7,7 @@ import { cellById, cells, maturityName, taskName } from "./data/taxonomy";
 import { METHODS, REFERENCES } from "./References";
 
 const dialog = () => screen.getByRole("dialog");
-const button = (name: string) => within(dialog()).getByRole("button", { name });
+const button = (name: string | RegExp) => within(dialog()).getByRole("button", { name });
 const rect = (selector: string) =>
   (document.querySelector(selector) as HTMLElement).getBoundingClientRect();
 
@@ -37,7 +37,7 @@ async function scrollTextIntoSheet(element: HTMLElement) {
   }
 }
 
-async function press(name: string, input: "pointer" | "keyboard") {
+async function press(name: string | RegExp, input: "pointer" | "keyboard") {
   const control = button(name);
   if (input === "pointer") await userEvent.click(control);
   else {
@@ -93,8 +93,8 @@ describe("mobile compact evidence", () => {
     await userEvent.click(button("Read evidence"));
     expect(within(dialog()).getByText("Why this verdict")).toBeVisible();
     expect(dialog().querySelector(".cvt-cite-chip")).not.toBeNull();
-    expect(button("Back to compact")).toHaveFocus();
-    await userEvent.click(button("Back to compact"));
+    expect(button("Show less")).toHaveFocus();
+    await userEvent.click(button("Show less"));
     await vi.waitFor(() => expect(button("Read evidence")).toHaveFocus());
     expect(within(dialog()).queryByText("Why this verdict")).toBeNull();
     expect(history.state.cvtDetail).toBe(entry);
@@ -102,6 +102,39 @@ describe("mobile compact evidence", () => {
     await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(opener).toHaveFocus();
     expect(window.scrollY).toBe(scroll);
+  });
+
+  it("names what each sheet button does, and the names are the visible words", async () => {
+    await open("product-identity");
+    // the row wraps, so Previous names the scale's last cell
+    for (const name of ["Read evidence", "Previous: Condition", "Next: Quantity"]) {
+      expect(button(name)).toHaveTextContent(name);
+    }
+    await userEvent.click(button("Read evidence"));
+    expect(button("Show less")).toHaveTextContent("Show less");
+    await userEvent.click(button("Next: Quantity"));
+    await vi.waitFor(() => expect(dialog()).toHaveAccessibleName("Product · Quantity"));
+    expect(button("Previous: Identity")).toBeVisible();
+    expect(button("Next: Structure")).toBeVisible();
+  });
+
+  it.each([
+    [390, 844],
+    [844, 390],
+  ])("hides the text scrolling under the button bar at %i × %i", async (w, h) => {
+    await open("component-structure", w, h);
+    await userEvent.click(button("Read evidence"));
+    const sheet = dialog();
+    sheet.scrollTop = sheet.scrollHeight / 3;
+    const bar = sheet.querySelector(".cvt-detail-controls") as HTMLElement;
+    await vi.waitFor(() => {
+      const foot = sheet.getBoundingClientRect().bottom - 3;
+      expect(bar.getBoundingClientRect().bottom).toBeGreaterThanOrEqual(foot);
+      // below the buttons, in the sheet's bottom padding, the bar and not the text
+      const { left, width } = sheet.getBoundingClientRect();
+      const hit = document.elementFromPoint(left + width / 2, foot);
+      expect(bar.contains(hit)).toBe(true);
+    });
   });
 
   it("gives the skip links and source chips a 24px target at 390 wide", async () => {
@@ -124,11 +157,11 @@ describe("mobile compact evidence", () => {
     const entry = history.state.cvtDetail;
     await userEvent.click(button("Read evidence"));
     for (const cell of [...ring.slice(1), ...ring.slice(0, 1)]) {
-      await userEvent.click(button("Next cell"));
+      await userEvent.click(button(/^Next: /));
       await vi.waitFor(() =>
         expect(dialog()).toHaveAccessibleName(`${cell.scale} · ${cell.informationType}`),
       );
-      expect(button("Next cell")).toHaveFocus();
+      expect(button(/^Next: /)).toHaveFocus();
       expect(dialog().querySelector(".cvt-sr-only[role=status]")).toHaveTextContent(
         `${cell.scale} · ${cell.informationType}`,
       );
@@ -136,7 +169,7 @@ describe("mobile compact evidence", () => {
       expect(document.querySelector(".cvt-scroll")).toHaveAttribute("data-cell", cell.id);
       expect(within(dialog()).getByText("Why this verdict")).toBeInTheDocument();
     }
-    await userEvent.click(button("Previous cell"));
+    await userEvent.click(button(/^Previous: /));
     expect(dialog()).toHaveAccessibleName("Component · Condition");
     expect(history.state.cvtDetail).toBe(entry);
     await userEvent.click(button("Close details"));
@@ -178,13 +211,13 @@ describe("mobile compact evidence", () => {
         if (cell.subVerdicts) expect(detail.scrollTop).toBeGreaterThan(0);
       }
       await userEvent.click(button("Read evidence"));
-      expect(button("Back to compact")).toBeVisible();
+      expect(button("Show less")).toBeVisible();
       if (cell.failureMode) {
         await scrollTextIntoSheet(
           within(dialog()).getByText("Where it fails").nextElementSibling as HTMLElement,
         );
       }
-      await userEvent.click(button("Back to compact"));
+      await userEvent.click(button("Show less"));
       await vi.waitFor(() => expect(button("Read evidence")).toHaveFocus());
       if (cell.failureMode) {
         await scrollTextIntoSheet(
@@ -203,21 +236,21 @@ describe("mobile compact evidence", () => {
     await vi.waitFor(() =>
       expect(Number(getComputedStyle(overlays[0] as SVGElement).opacity)).toBeCloseTo(1),
     );
-    await userEvent.click(button("Next cell"));
+    await userEvent.click(button(/^Next: /));
     expect(dialog()).toHaveAccessibleName("Product · Quantity");
     await vi.waitFor(() =>
       expect(Number(getComputedStyle(overlays[0] as SVGElement).opacity)).toBeCloseTo(0),
     );
     expect(Number(getComputedStyle(overlays[1] as SVGElement).opacity)).toBeCloseTo(1);
-    await userEvent.click(button("Next cell"));
+    await userEvent.click(button(/^Next: /));
     expect(dialog()).toHaveAccessibleName("Product · Structure");
     expect(within(dialog()).getByText("Not applicable")).toBeVisible();
     expect(within(dialog()).queryByText("Why this cell has no rating")).toBeNull();
     await userEvent.click(button("Read evidence"));
     expect(within(dialog()).getByText(cellById("product-structure").maturityNote)).toBeVisible();
-    await userEvent.click(button("Previous cell"));
+    await userEvent.click(button(/^Previous: /));
     expect(dialog()).toHaveAccessibleName("Product · Quantity");
-    await userEvent.click(button("Back to compact"));
+    await userEvent.click(button("Show less"));
     await userEvent.click(button("Close details"));
     expect(document.getElementById("cvt-m-product-quantity")).toHaveFocus();
   });
@@ -225,7 +258,7 @@ describe("mobile compact evidence", () => {
   it("applies both presses during rapid navigation with motion enabled", async () => {
     await open();
     await commands.emulateMedia({ reducedMotion: null });
-    await userEvent.dblClick(button("Next cell"));
+    await userEvent.dblClick(button(/^Next: /));
     await vi.waitFor(() => expect(dialog()).toHaveAccessibleName("Product · Structure"));
     expect(within(dialog()).getByText("Not applicable")).toBeVisible();
   });
@@ -260,7 +293,7 @@ describe("mobile compact evidence", () => {
     const length = history.length;
     const entry = history.state.cvtDetail;
     await userEvent.click(button("Read evidence"));
-    await userEvent.click(button("Next cell"));
+    await userEvent.click(button(/^Next: /));
     expect(history.length).toBe(length);
     history.back();
     await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
@@ -290,11 +323,11 @@ describe("mobile compact evidence", () => {
     async (input) => {
       await open();
       const region = dialog();
-      for (const name of ["Read evidence", "Back to compact"]) {
+      for (const name of ["Read evidence", "Show less"]) {
         const toggle = await press(name, input);
         expect(dialog()).toBe(region);
         expect(toggle).toHaveFocus();
-        const next = button("Next cell");
+        const next = button(/^Next: /);
         next.focus();
         await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         expect(next).toHaveFocus();
@@ -344,7 +377,7 @@ describe("mobile compact evidence", () => {
         await userEvent.keyboard("{Escape}");
         expect(dialog()).toBe(region);
       }
-      expect(await press("Back to compact", input)).toHaveFocus();
+      expect(await press("Show less", input)).toHaveFocus();
       await scrollTextIntoSheet(failure());
       await press("Close details", input);
       await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
@@ -420,14 +453,14 @@ describe("mobile compact sheet polish", () => {
     const sizes = () => [rect(".cvt-sticky").height, dialog().getBoundingClientRect().height];
     const lap = async () => {
       for (let i = 0; i < cells.filter((c) => c.scale === "Component").length; i++) {
-        await userEvent.click(button("Next cell"));
+        await userEvent.click(button(/^Next: /));
         await new Promise((resolve) => setTimeout(resolve, 50));
       }
     };
     await lap();
     const settled = sizes();
     for (let i = 0; i < 4; i++) {
-      await userEvent.click(button("Next cell"));
+      await userEvent.click(button(/^Next: /));
       await vi.waitFor(() => expect(sizes()).toEqual(settled));
     }
   });
@@ -437,7 +470,7 @@ describe("mobile compact sheet polish", () => {
     const sizes = () => [rect(".cvt-sticky").height, dialog().getBoundingClientRect().height];
     const first = sizes();
     for (let i = 1; i < cells.filter((c) => c.scale === "Component").length; i++) {
-      await userEvent.click(button("Next cell"));
+      await userEvent.click(button(/^Next: /));
       await new Promise((resolve) => setTimeout(resolve, 50));
       expect(sizes()).toEqual(first);
     }

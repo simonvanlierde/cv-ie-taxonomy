@@ -225,7 +225,7 @@ describe("detail on the sheet (desktop)", () => {
     render(<CvTaxonomy initialCell="material-quantity" />);
 
     const region = await screen.findByRole("complementary", { name: /material · quantity/i });
-    await user.click(within(region).getByRole("button", { name: "Back to start" }));
+    await user.click(within(region).getByRole("button", { name: "Go to the start of the page" }));
 
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "smooth" });
     expect(screen.queryByRole("complementary")).not.toBeInTheDocument();

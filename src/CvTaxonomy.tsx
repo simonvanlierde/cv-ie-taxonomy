@@ -14,6 +14,7 @@ import {
   cellAt,
   cells,
   INFO_TYPES,
+  neighbour,
   SCALES,
   splitOf,
   taxonomy,
@@ -311,10 +312,7 @@ export function CvTaxonomy({
         t.closest("input, textarea, select, dialog, [popover]")
       )
         return;
-      const ring = cells.filter((c) => c.scale === selected.scale);
-      const i = ring.findIndex((c) => c.id === selected.id);
-      const next = ring[(i + step + ring.length) % ring.length];
-      if (!next) return;
+      const next = neighbour(selected, step);
       e.preventDefault();
       openCell(next, `cvt-co-${next.id}`);
     };
@@ -435,10 +433,8 @@ export function CvTaxonomy({
             selected.id === initialCell && !lastFocused.current ? backToStart : undefined
           }
           onNavigate={(step) => {
-            const ring = cells.filter((c) => c.scale === selected.scale);
-            const index = ring.findIndex((c) => c.id === selected.id);
-            const next = ring[(index + step + ring.length) % ring.length];
-            if (next) openCell(next, `cvt-m-${next.id}`);
+            const next = neighbour(selected, step);
+            openCell(next, `cvt-m-${next.id}`);
           }}
           compact
           modal
