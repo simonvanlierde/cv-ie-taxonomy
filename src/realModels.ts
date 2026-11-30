@@ -115,7 +115,7 @@ async function readText(image: HTMLImageElement): Promise<Reading> {
 const owl = {
   name: "OWL-ViT",
   what: "an open model from Google that finds objects named in words",
-  size: "about 165 MB",
+  size: "about 165\u00a0MB",
   source:
     "the model from Hugging Face, a US company, through its Amazon CloudFront servers, and the rest from this site. Hugging Face sees your IP address and browser, as any website does",
 };
@@ -126,7 +126,7 @@ export const REAL_MODELS: Record<Scale, RealModel> = {
     what: "an open-source text reader, set to English",
     task: "read the text on the rating label",
     // the WebAssembly core (3.9 MB), English data (2.8 MB) and its worker
-    size: "about 7 MB",
+    size: "about 7\u00a0MB",
     source: "all from this site",
     run: readText,
   },
