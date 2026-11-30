@@ -41,6 +41,13 @@ Changes follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Verdict letters are spelled out where they appear: on the scale bar for the task
+  you point at, under each task in the phone lists, and in the map's key, which
+  now includes Strong. The split task's chip shows both of its ratings.
+  See [what the page shows](README.md#what-the-page-shows).
+- On phones, the drawing says its scores are examples, and the plain table's key
+  no longer runs off the screen. The scene names no longer print over the map.
+  See [what the page shows](README.md#what-the-page-shows).
 - Skip links and source chips are at least 24 pixels tall, and the open detail
   panel keeps a page heading for screen readers. On phones, stepping through a
   scale no longer resizes the drawing, and the verdict stays in view at 200% text.
