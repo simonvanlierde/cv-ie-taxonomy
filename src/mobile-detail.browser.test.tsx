@@ -483,10 +483,9 @@ describe("mobile compact sheet polish", () => {
       document.documentElement.style.fontSize = "32px";
       await open(id, width, height);
       const sheet = dialog().getBoundingClientRect();
-      // a compound cell's sub-verdicts are part of its verdict; on its side a
-      // 390px sheet holds about twelve lines at this size, so there the
-      // headline verdict that names both has to be on the first screen
-      const verdict = ((width < height && dialog().querySelector(".cvt-subverdicts")) ||
+      // a compound cell's sub-verdicts are part of its verdict, upright and on
+      // its side alike
+      const verdict = (dialog().querySelector(".cvt-subverdicts") ??
         dialog().querySelector(".cvt-verdict strong")) as HTMLElement;
       await vi.waitFor(() => {
         const line = verdict.getBoundingClientRect();

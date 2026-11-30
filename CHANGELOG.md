@@ -45,6 +45,8 @@ Changes follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   goes to each scene. At 200% text the row scrolls sideways.
 - On the scale bar, Absent is a dashed floor, as on the map, so it no longer
   looks like an unreached Strong.
+- At 200% text on a phone turned on its side, both parts of a split verdict
+  show without scrolling.
 - On phones, the drawing takes two fifths of the screen, not three, and the
   scene's finding stays beside it while you read.
 - Each scene's text now opens with its finding in bold, and its caveats follow

@@ -3197,6 +3197,39 @@ html[data-theme="dark"] {
       .cvt-detail-sheet .cvt-panel-head {
         margin-bottom: 0.4rem;
       }
+      /* A split verdict and its two parts have to share about twelve lines
+         with the title: the headline steps down to the title's size and the
+         list sets solid in the sans, so both parts show on the first screen. */
+      .cvt-detail-sheet {
+        padding-top: 0.5rem;
+      }
+      .cvt-detail-sheet h2 {
+        line-height: 1.15;
+      }
+      /* the swatch stands in the first line, and the rest runs under it */
+      .cvt-detail-sheet .cvt-verdict {
+        display: flow-root;
+        padding: 0.3rem 0;
+        margin-bottom: 0.3rem;
+      }
+      .cvt-detail-sheet .cvt-verdict .cvt-glyphbox {
+        float: left;
+        margin-right: 0.5rem;
+      }
+      .cvt-detail-sheet .cvt-verdict strong {
+        font-size: var(--cvt-t-3);
+        line-height: 1.2;
+      }
+      .cvt-detail-sheet .cvt-subverdicts {
+        gap: 0.1rem;
+        margin-bottom: 0.5rem;
+      }
+      /* the mono's wide advance wraps each part to three lines here; the
+         sans holds the same words in two */
+      .cvt-detail-sheet .cvt-subverdicts li {
+        font-family: var(--cvt-sans);
+        line-height: 1.2;
+      }
       /* as in portrait at large text: the stamp stays, the scores line gives
          its height to the drawing */
       .cvt-hud .cvt-illustrative-scores {
