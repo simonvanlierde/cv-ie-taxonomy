@@ -991,6 +991,16 @@ html[data-theme="dark"] {
   left: 44px;
   top: 22px;
 }
+/* The map scrolls under the fixed scene index, so there the index sits on a
+   strip of paper from border to border, a mat like the sheet's margin; over the
+   drawing it stays bare ink on the graticule. */
+.cvt-scroll[data-chapter="outro"] .cvt-hud-top {
+  left: 16px;
+  right: 16px;
+  top: 16px;
+  padding: 6px 28px;
+  background: var(--cvt-bg);
+}
 
 /* The scale bar belongs to the drawing: once the stage unpins, its foot would
    float at the top of the closing figure, which prints its own key anyway. */
@@ -1027,6 +1037,7 @@ html[data-theme="dark"] {
 .cvt-sub {
   font-size: var(--cvt-t-4);
   line-height: 1.55;
+  text-wrap: pretty;
   color: var(--cvt-ink-dim);
   margin: 0 0 1.4rem;
   max-width: 46ch;
@@ -1110,6 +1121,7 @@ html[data-theme="dark"] {
   letter-spacing: -0.015em;
   line-height: 1.1;
   margin: 0 0 0.8rem;
+  text-wrap: balance;
 }
 /* the scene in view: a short rule in its scale's colour above the claim */
 .cvt-chapter h2::before {
@@ -1128,6 +1140,7 @@ html[data-theme="dark"] {
 .cvt-body {
   font-size: var(--cvt-t-4);
   line-height: 1.55;
+  text-wrap: pretty;
   color: var(--cvt-ink-dim);
   max-width: 46ch;
   margin: 0;
@@ -1174,6 +1187,25 @@ html[data-theme="dark"] {
 }
 .cvt-explorable-col {
   min-width: 0;
+}
+/* the letter key at the figure's foot, set like the column heads */
+.cvt-mx-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.2rem;
+  margin: 0.8rem 0 0;
+  font-family: var(--cvt-mono);
+  font-size: var(--cvt-t-2);
+  letter-spacing: 0.04em;
+  color: var(--cvt-ink-dim);
+}
+.cvt-mx-legend span {
+  white-space: nowrap;
+}
+.cvt-mx-legend b {
+  color: var(--cvt-ink);
+  font-family: var(--cvt-display);
+  font-weight: 700;
 }
 /* the matrix's own min-width would otherwise force its track wider than the
    canvas */
@@ -1340,10 +1372,11 @@ html[data-theme="dark"] {
 .cvt-mx-cell {
   position: relative;
   display: block;
-  height: 162px;
-  /* four lines under the floor: the split cell's gap words are the longest,
+  /* the block's travel stays 90px; the floor below it grew a line */
+  height: 182px;
+  /* five lines under the floor: the split cell's gap words are the longest,
      and a label that climbs into its own block is unreadable */
-  --cvt-mx-floor: 4.5rem;
+  --cvt-mx-floor: 5.75rem;
   padding: 0 0 var(--cvt-mx-floor);
   background: none;
   border: 0;
@@ -1487,12 +1520,12 @@ html[data-theme="dark"] {
   letter-spacing: 0.02em;
   color: var(--cvt-ink-dim);
   min-width: 0;
-  /* the cell only budgets four lines under the floor (see .cvt-mx-cell); a
+  /* the cell only budgets five lines under the floor (see .cvt-mx-cell); a
      name long enough to outrun that clips clean here rather than bleeding
      into the row below */
   display: -webkit-box;
-  -webkit-line-clamp: 4;
-  line-clamp: 4;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -1507,6 +1540,7 @@ html[data-theme="dark"] {
 }
 .cvt-foot p {
   margin: 0;
+  text-wrap: pretty;
 }
 /* outbound links in ink, solid-underlined: dotted is the citation chips' mark */
 .cvt-foot a {
@@ -1668,6 +1702,7 @@ html[data-theme="dark"] {
 .cvt-whatif-note {
   flex: 1 1 18rem;
   margin: 0;
+  text-wrap: pretty;
   font-size: var(--cvt-t-3);
   line-height: 1.45;
   color: var(--cvt-ink-dim);
@@ -1747,10 +1782,10 @@ html[data-theme="dark"] {
   border: 1px solid var(--cvt-line);
   border-radius: 8px;
   padding: 0.45rem 0.95rem;
+  /* set as the page's other buttons are: mono, sentence case */
   font-family: var(--cvt-mono);
   font-size: var(--cvt-t-2);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
   color: var(--cvt-ink);
   cursor: pointer;
 }
@@ -1769,7 +1804,8 @@ html[data-theme="dark"] {
   min-width: 720px;
   font-size: var(--cvt-t-2);
 }
-.cvt-tablewrap caption {
+.cvt-tablewrap caption,
+.cvt-table-key {
   /* above the table: the rubric key is read before the marks column it decodes */
   caption-side: top;
   padding-bottom: 0.8rem;
@@ -2223,9 +2259,10 @@ html[data-theme="dark"] {
   .cvt-sticky {
     position: relative;
     height: calc(55svh + 2.3rem);
-    /* the foot band holds the disclosure under the figure, not over it */
-    padding: 0.5rem 0 3.9rem;
-    --cvt-stage-h: calc(55svh - 2.1rem);
+    /* the foot band holds the two-line disclosure under the figure, not over
+       it; in rem, so it grows with the text */
+    padding: 0.5rem 0 5rem;
+    --cvt-stage-h: calc(55svh - 3.2rem);
     background-color: var(--cvt-bg);
     border-bottom: 1px solid var(--cvt-line);
   }
@@ -2242,6 +2279,10 @@ html[data-theme="dark"] {
   }
   .cvt-hud {
     inset: auto 1rem 0.4rem;
+  }
+  /* an open sheet states the scores caveat itself, under its title */
+  .cvt-scroll[data-panel="open"] .cvt-hud .cvt-illustrative-scores {
+    display: none;
   }
   .cvt-hero {
     min-height: auto;
@@ -2355,7 +2396,14 @@ html[data-theme="dark"] {
     min-width: 0;
     overflow-wrap: break-word;
     font-size: var(--cvt-t-2);
-    line-height: 1.25;
+    line-height: 1.3;
+  }
+  .cvt-mcell-verdict {
+    display: block;
+    margin-top: 0.15rem;
+    font-family: var(--cvt-mono);
+    letter-spacing: 0.04em;
+    color: var(--cvt-ink-dim);
   }
   .cvt-mcell b {
     font-family: var(--cvt-display);
@@ -2665,9 +2713,17 @@ html[data-theme="dark"] {
   opacity: 0;
   transition: opacity 0.15s;
 }
-/* only for the rung under the pointer: a split cell lights two adjacent rungs,
-   and their names overlapped */
-.cvt-rung:hover .cvt-rung-name {
+/* the long names of the low rungs end at their step, clear of the disclosure */
+.cvt-rung[data-verdict="U"] .cvt-rung-name,
+.cvt-rung[data-verdict="A"] .cvt-rung-name {
+  left: auto;
+  right: 0;
+}
+/* for the rung under the pointer, and for the rung a chip is reading, so a
+   chip's letter is spelled out where the eye already is. A split cell lights
+   two rungs, and their names overlapped, so it names neither. */
+.cvt-rung:hover .cvt-rung-name,
+.cvt-instrument[data-split="false"] .cvt-rung[data-reading="true"] .cvt-rung-name {
   opacity: 1;
 }
 .cvt-rung i {

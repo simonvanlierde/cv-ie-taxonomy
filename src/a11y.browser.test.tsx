@@ -83,7 +83,7 @@ describe("WCAG 2.2 AA (axe)", () => {
     const toggle = within(chapter).getByRole("button", { name: /try your own photo/i });
     await user.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
-    expect(within(chapter).getByLabelText(/use your own photo/i)).toBeInTheDocument();
+    expect(within(chapter).getByLabelText(/choose a photo/i)).toBeInTheDocument();
     const remove = within(chapter).queryByRole("button", { name: /remove OWL-ViT downloads/i });
     if (scale === "Product") expect(remove).toBeNull();
     else expect(remove).toBeVisible();

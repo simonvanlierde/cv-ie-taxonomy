@@ -157,7 +157,7 @@ function RealPhotoPanel({ scale, model }: { scale: Scale; model: RealModel }) {
       )}
       <div className="cvt-real-controls">
         <label className="cvt-real-own">
-          {own ? "Use another photo" : "Use your own photo"}
+          {own ? "Choose another photo" : "Choose a photo"}
           <input
             type="file"
             accept="image/*"

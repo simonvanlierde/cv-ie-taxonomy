@@ -106,6 +106,16 @@ export function Explorable({ children }: { children?: ReactNode }) {
           csv={() => toDepositCsv(edits)}
         />
         <MiniMatrix selectedId={selected?.id ?? null} onSelect={pressBay} view={view} />
+        {/* the key above scrolls away while the lower rows are read, so the
+            figure repeats the letters at its foot; hidden from assistive tech,
+            which hears every verdict in its cell's name */}
+        <p className="cvt-mx-legend" aria-hidden="true">
+          {taxonomy.meta.maturityLevels.map((level) => (
+            <span key={level.verdict}>
+              <b>{level.letter}</b> {level.verdict}
+            </span>
+          ))}
+        </p>
       </div>
       <div className="cvt-explorable-col">
         {!selected && (
@@ -371,9 +381,10 @@ function MapNotes() {
     <div className="cvt-foot">
       <p>
         Ratings come from the paper&rsquo;s Table&nbsp;S2, a review of the literature as of{" "}
-        {taxonomy.meta.scanDate}. Columns ask what something is, how much is there, how it is put
-        together and what condition it is in; rows run from the whole product to its parts and
-        materials. Taller blocks mean stronger evidence.
+        {/* a date breaks at its hyphen otherwise */}
+        <span style={{ whiteSpace: "nowrap" }}>{taxonomy.meta.scanDate}</span>. Columns ask what
+        something is, how much is there, how it is put together and what condition it is in; rows
+        run from the whole product to its parts and materials. Taller blocks mean stronger evidence.
       </p>
       <p>
         No task reaches Strong, the dashed line. Strong needs a method meant for many product types,

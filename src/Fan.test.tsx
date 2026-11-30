@@ -190,6 +190,12 @@ describe("chip names", () => {
     const parts = [...chip(container, "component-structure").children].map((el) => el.textContent);
     expect(label.startsWith(`${parts.filter(Boolean).join(" ")}.`)).toBe(true);
   });
+
+  it("show both verdicts on a split cell, as the map does", () => {
+    const { container } = renderFan();
+    const letter = chip(container, "component-structure").querySelector(".cvt-co-letter");
+    expect(letter).toHaveTextContent("P / U");
+  });
 });
 
 describe("chip read-outs", () => {
@@ -236,5 +242,17 @@ describe("label layout while a detail is open", () => {
     expect(chip(container, "material-quantity").style.opacity).toBe("0");
     expect(chip(container, "material-quantity").tabIndex).toBe(-1);
     expect(chip(container, "material-condition").style.opacity).not.toBe("0");
+  });
+
+  it("fades a leader out with its cropped chip", () => {
+    const { container } = renderFan({ chapter: "Component", frame: FRAMES["component-quantity"] });
+    const leaders = [...container.querySelectorAll<SVGLineElement>(".ov-leader[data-chip]")];
+    const faded = leaders.filter((l) => l.style.opacity === "0");
+    expect(faded.length).toBeGreaterThan(0);
+    for (const l of leaders) {
+      const id = l.getAttribute("data-chip") ?? "";
+      const plate = chip(container, id) as unknown as HTMLElement;
+      expect(l.style.opacity === "0", id).toBe(plate.style.opacity === "0");
+    }
   });
 });

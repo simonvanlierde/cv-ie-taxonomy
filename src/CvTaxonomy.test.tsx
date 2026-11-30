@@ -139,6 +139,16 @@ describe("detail on the sheet (desktop)", () => {
     expect(history.state?.cvtDetail).not.toBe(entry);
   });
 
+  it("names the open cell in the address bar, and drops it on close", async () => {
+    const user = userEvent.setup();
+    render(<CvTaxonomy debugChapter="Material" />);
+    await user.click(trigger("material-identity"));
+    const region = await screen.findByRole("complementary", { name: /material · identity/i });
+    expect(new URL(location.href).searchParams.get("cell")).toBe("material-identity");
+    await user.click(within(region).getByRole("button", { name: /close details/i }));
+    expect(new URL(location.href).searchParams.has("cell")).toBe(false);
+  });
+
   it("keeps one history entry however many details are opened and closed with ×", async () => {
     const user = userEvent.setup();
     render(<CvTaxonomy debugChapter="Material" />);
@@ -595,6 +605,19 @@ describe("what each cell is missing", () => {
     },
   );
 
+  it("spells out each letter in a phone list, without saying it twice", () => {
+    render(<CellList scale="Component" onOpen={() => {}} />);
+    const split = screen.getByRole("button", { name: /Component · Structure/ });
+    expect(split.querySelector(".cvt-mcell-verdict")).toHaveTextContent(
+      "Partial / Plausible-but-unvalidated",
+    );
+    // the visible word is hidden from the name, which states the verdict once
+    expect(split).toHaveAccessibleName(
+      /^[^:]*P \/ U Maturity: Partial and Plausible-but-unvalidated\. Open details\.$/,
+    );
+    expect(split).not.toHaveAccessibleName(/unvalidated .*unvalidated/);
+  });
+
   it("does not light the Absent rung for a connections placeholder", async () => {
     const user = userEvent.setup();
     render(<CvTaxonomy debugChapter="Product" />);
@@ -603,6 +626,16 @@ describe("what each cell is missing", () => {
       "data-reading",
       "false",
     );
+  });
+
+  it("names the rung a chip reads, unless the chip is split", async () => {
+    const user = userEvent.setup();
+    render(<CvTaxonomy debugChapter="Component" />);
+    const instrument = document.querySelector(".cvt-instrument");
+    await user.hover(trigger("component-identity"));
+    expect(instrument).toHaveAttribute("data-split", "false");
+    await user.hover(trigger("component-structure"));
+    expect(instrument).toHaveAttribute("data-split", "true");
   });
 
   it("is in each matrix cell's name, after the letter it shows", () => {
@@ -767,6 +800,33 @@ describe("reader-check guidance", () => {
     expect(
       within(scene).getByRole("button", { name: "Sterkens et al., 2023, Table 3" }),
     ).toHaveAttribute("popovertarget");
+  });
+});
+
+describe("the map key", () => {
+  it("names the empty Strong rung and where the map draws it", () => {
+    render(<MaturityKey />);
+    expect(
+      screen.getByRole("list", { name: "Maturity letter key" }).firstElementChild,
+    ).toHaveTextContent(
+      "S Strong: no task reaches it; it is the dashed line at the top of each bay.",
+    );
+  });
+});
+
+describe("the plain table", () => {
+  it("keeps the rubric key out of its scroll box, as the table's description", () => {
+    render(<Outro />);
+    const table = document.querySelector(".cvt-tablewrap table") as HTMLElement;
+    expect(table).toHaveAccessibleDescription(/^The first mark describes the evidence\./);
+    expect(table.querySelector("caption")).not.toHaveTextContent(/first mark/);
+  });
+
+  it("keeps a space between the key's sentences", () => {
+    render(<Outro />);
+    expect(document.getElementById("cvt-table-key")).toHaveTextContent(
+      /similar products\. N: tested on one type/,
+    );
   });
 });
 

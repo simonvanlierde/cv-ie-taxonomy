@@ -321,6 +321,17 @@ export function CvTaxonomy({
       historyEntry.current = null;
     }
   }, [selected]);
+  // The address bar names the open cell, so a reader who copies it shares what
+  // they see and a reload does not reopen a closed detail. Replaced, never
+  // pushed: the entry itself is managed above. Same URL as Copy link builds.
+  useEffect(() => {
+    const url = new URL(location.href);
+    if (selected) {
+      url.searchParams.set("cell", selected.id);
+      url.hash = "";
+    } else url.searchParams.delete("cell");
+    if (url.href !== location.href) history.replaceState(history.state, "", url);
+  }, [selected]);
   useEffect(() => {
     const onPop = () => {
       if (!historyEntry.current || history.state?.cvtDetail === historyEntry.current) return;
@@ -473,8 +484,8 @@ export function CvTaxonomy({
                     }
                   />
                 )}
-                {/* the phone's figure band has no room under the drawing; its detail sheet says it */}
-                <IllustrativeDisclosure scores={!isMobile} />
+                {/* the phone's drawing shows mock scores too, so its band carries the short caveat */}
+                <IllustrativeDisclosure scores short={isMobile} />
               </div>
             </div>
           </div>
@@ -589,7 +600,7 @@ const MaturityInstrument = memo(function MaturityInstrument({
   reading: string;
 }) {
   return (
-    <div className="cvt-instrument" aria-hidden>
+    <div className="cvt-instrument" aria-hidden data-split={reading.includes("|")}>
       <p className="cvt-instrument-head">maturity</p>
       {taxonomy.meta.maturityLevels.map((level) => (
         <p
@@ -691,14 +702,19 @@ const shortGloss = (gloss: string) => {
 export function MaturityKey() {
   return (
     <ul className="cvt-maturity-key" aria-label="Maturity letter key">
-      {taxonomy.meta.maturityLevels
-        .filter((level) => level.verdict !== "Strong")
-        .map((level) => (
-          <li key={level.verdict}>
-            <b>{level.letter}</b> {level.verdict}:{" "}
-            <span>{level.verdict === "Partial" ? level.gloss : shortGloss(level.gloss)}</span>
-          </li>
-        ))}
+      {taxonomy.meta.maturityLevels.map((level) => (
+        <li key={level.verdict}>
+          <b>{level.letter}</b> {level.verdict}:{" "}
+          <span>
+            {/* the empty rung is the map's finding, so the key names where it is drawn */}
+            {level.verdict === "Strong"
+              ? "no task reaches it; it is the dashed line at the top of each bay."
+              : level.verdict === "Partial"
+                ? level.gloss
+                : shortGloss(level.gloss)}
+          </span>
+        </li>
+      ))}
     </ul>
   );
 }
@@ -762,6 +778,13 @@ export function CellList({
             <span className="cvt-mcell-info">{info}</span>{" "}
             <span className="cvt-mcell-task">
               {cell.structurallyEmpty ? "answered at the component scale" : cell.task}
+              {/* the phone has no scale bar, so the letter's word rides under the
+                  task; a listener hears it once, in the name's end */}
+              {!cell.structurallyEmpty && (
+                <span className="cvt-mcell-verdict" aria-hidden>
+                  {split ? split.join(" / ") : cell.maturity}
+                </span>
+              )}
             </span>{" "}
             <b>
               {cell.structurallyEmpty
@@ -843,12 +866,14 @@ function TableView() {
             <CloseIcon />
           </button>
         </div>
+        {/* outside the table's scroll box, so the key wraps to the dialog's
+            width instead of running the table's 720px */}
+        <div className="cvt-table-key" id="cvt-table-key">
+          <RubricKey />
+        </div>
         <div className="cvt-tablewrap">
-          <table>
-            <caption>
-              Table S2 as text. A cell with two sub-tasks has a row each.
-              <RubricKey />
-            </caption>
+          <table aria-describedby="cvt-table-key">
+            <caption>Table S2 as text. A cell with two sub-tasks has a row each.</caption>
             <thead>
               <tr>
                 <th scope="col">Scale</th>

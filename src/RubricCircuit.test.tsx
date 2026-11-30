@@ -53,5 +53,10 @@ describe("RubricCircuit", () => {
     const lines = container.querySelectorAll(".cvt-circuit-run");
     expect(lines).toHaveLength(2);
     expect(states(container)).toEqual(["carries", "breaks", "dead", "breaks", "dead", "dead"]);
+    // named as the detail names them, not by the deposit's shorthand
+    expect([...container.querySelectorAll(".cvt-circuit-sub")].map((p) => p.textContent)).toEqual([
+      "Finding and outlining parts",
+      "How parts attach",
+    ]);
   });
 });
