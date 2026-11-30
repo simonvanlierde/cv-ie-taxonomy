@@ -2896,6 +2896,10 @@ html[data-theme="dark"] {
   .cvt-detail-sheet .cvt-illustrative-note {
     letter-spacing: 0;
   }
+  /* a compound cell's sub-verdicts are part of its verdict, and fit only without this air */
+  .cvt-detail-sheet .cvt-verdict {
+    margin-bottom: 0.5rem;
+  }
 }
 .cvt-detail-sheet h2 {
   margin: 0;
@@ -2980,6 +2984,42 @@ html[data-theme="dark"] {
     .cvt-outro,
     .cvt-mcell {
       scroll-margin-top: 1rem;
+    }
+    /* Large text on its side (200% leaves an 844px phone about 26rem): the
+       half-width sheet is as narrow as the portrait one at 20rem, so the same
+       chrome gives way and the verdict stays on its first screen. The
+       illustration stamp moves under the verdict: the figure beside the sheet
+       carries it too, and four mono lines over the verdict push it off. */
+    @container cvt (width < 40rem) {
+      .cvt-detail-sheet {
+        display: flex;
+        flex-direction: column;
+        padding-inline: 0.7rem;
+      }
+      .cvt-detail-sheet > *,
+      .cvt-detail-sheet::after {
+        order: 2;
+      }
+      .cvt-detail-sheet > :is(.cvt-panel-head, .cvt-verdict, .cvt-subverdicts) {
+        order: 0;
+      }
+      .cvt-detail-sheet > .cvt-illustrative-note {
+        order: 1;
+      }
+      .cvt-detail-sheet .cvt-detail-controls {
+        position: static;
+      }
+      .cvt-detail-sheet .cvt-panel-scale {
+        display: none;
+      }
+      /* a longest title wraps to six lines at the verdict's size; one step
+         down, the verdict is the largest line on the sheet */
+      .cvt-detail-sheet h2 {
+        font-size: var(--cvt-t-3);
+      }
+      .cvt-detail-sheet .cvt-panel-head {
+        margin-bottom: 0.4rem;
+      }
     }
   }
 }

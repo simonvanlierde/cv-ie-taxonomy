@@ -45,6 +45,8 @@ Changes follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   panel keeps a page heading for screen readers. On phones, stepping through a
   scale no longer resizes the drawing, and the verdict stays in view at 200% text.
   See [accessibility behaviour](README.md#accessibility).
+- At 200% text, the verdict is in view on a phone turned on its side too, and a
+  phone held upright shows both parts of a split verdict.
 - **Export CSV** opens correctly in spreadsheet programs, with the symbols intact.
   See [what the page shows](README.md#what-the-page-shows).
 - Labels on the fan's material scene no longer crowd each other.
