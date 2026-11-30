@@ -2293,7 +2293,7 @@ html[data-theme="dark"] {
   }
   /* A fixed two fifths of the screen, so the scene's text has the rest and the
      figure keeps one size from scene to scene. At large text the foot band
-     holds the two-line disclosure under the drawing, not over it; in rem, so it
+     holds the illustration stamp under the drawing, not over it; in rem, so it
      grows with the text. */
   .cvt-sticky {
     position: relative;
@@ -2325,6 +2325,19 @@ html[data-theme="dark"] {
   /* an open sheet states the scores caveat itself, under its title */
   .cvt-scroll[data-panel="open"] .cvt-hud .cvt-illustrative-scores {
     display: none;
+  }
+  /* At large text (200% leaves a 390px phone about 12rem) the scores line would
+     take a third of the figure from the drawing; the stamp stays, and an open
+     sheet states the scores caveat. The band shrinks to hold the stamp, which
+     wraps to three lines at 360px. */
+  @container cvt (width < 20rem) {
+    .cvt-hud .cvt-illustrative-scores {
+      display: none;
+    }
+    .cvt-scroll:not([data-panel="open"]) .cvt-sticky {
+      padding-bottom: 4rem;
+      --cvt-stage-h: calc(40svh - 4.5rem);
+    }
   }
   /* At ordinary text size the drawing stands at the left of the figure and the
      scene's claim and the disclosure take the room beside it. The compact fan
@@ -3081,6 +3094,10 @@ html[data-theme="dark"] {
       border-radius: 0;
       border-left: 1px solid var(--hue);
     }
+    /* full height when expanded too: the portrait gap would show the page under the bar */
+    .cvt-detail-sheet[data-expanded="true"] {
+      max-height: 100dvh;
+    }
     .cvt-scroll {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       column-gap: 1.5rem;
@@ -3090,10 +3107,11 @@ html[data-theme="dark"] {
       top: 0;
       height: 100svh;
     }
+    /* the stage leaves room for the phone figure's padding and foot band */
     .cvt-sticky {
       height: 100svh;
       border-bottom: 0;
-      --cvt-stage-h: calc(100svh - 2.1rem);
+      --cvt-stage-h: calc(100svh - 5.5rem);
     }
     .cvt-scroll[data-panel="open"] .cvt-stagecol {
       height: 100svh;
@@ -3144,6 +3162,11 @@ html[data-theme="dark"] {
       }
       .cvt-detail-sheet .cvt-panel-head {
         margin-bottom: 0.4rem;
+      }
+      /* as in portrait at large text: the stamp stays, the scores line gives
+         its height to the drawing */
+      .cvt-hud .cvt-illustrative-scores {
+        display: none;
       }
     }
   }

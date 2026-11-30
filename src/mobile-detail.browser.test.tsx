@@ -524,6 +524,13 @@ describe("mobile compact sheet polish", () => {
     }
   });
 
+  it("runs the expanded sheet to the foot of the screen on its side", async () => {
+    await open("component-structure", 844, 390);
+    await userEvent.click(button("Read evidence"));
+    await vi.waitFor(() => expect(dialog().getBoundingClientRect().bottom).toBe(innerHeight));
+    expect(dialog().getBoundingClientRect().top).toBe(0);
+  });
+
   it("drops the height floor when the phone turns on its side", async () => {
     await open("component-structure");
     await page.viewport(844, 390);

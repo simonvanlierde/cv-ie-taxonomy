@@ -199,21 +199,46 @@ describe("the phone figure", () => {
     expect(claim().textContent).toBe(CHAPTER_COPY.Product.title);
   });
 
-  it("keeps the cap and the scores caveat in the figure at double text size", async () => {
-    document.documentElement.style.fontSize = "32px";
-    await page.viewport(390, 844);
-    render(<CvTaxonomy debugChapter="Product" />);
-    await vi.waitFor(() => expect(scroller().dataset.layout).toBe("phone"));
-    await document.fonts.ready;
-    const figure = box(".cvt-sticky");
-    expect(figure.height).toBeLessThanOrEqual(0.4 * innerHeight + 1);
-    const foot = box(".cvt-hud-foot");
-    expect(foot.bottom).toBeLessThanOrEqual(figure.bottom);
-    expect(foot.top).toBeGreaterThanOrEqual(box(".cvt-stage").bottom - 1);
-    expect(document.querySelector(".cvt-hud-foot")?.textContent).toContain(
-      "Scores are examples, not accuracy.",
-    );
-  });
+  it.each([
+    [390, 844],
+    [360, 780],
+  ])(
+    "keeps the cap, the stamp and half the figure for the drawing at %i × %i and double text size",
+    async (w, h) => {
+      document.documentElement.style.fontSize = "32px";
+      await page.viewport(w, h);
+      render(<CvTaxonomy debugChapter="Product" />);
+      await vi.waitFor(() => expect(scroller().dataset.layout).toBe("phone"));
+      await document.fonts.ready;
+      const figure = box(".cvt-sticky");
+      expect(figure.height).toBeLessThanOrEqual(0.4 * innerHeight + 1);
+      const foot = box(".cvt-hud-foot");
+      expect(foot.bottom).toBeLessThanOrEqual(figure.bottom);
+      expect(foot.top).toBeGreaterThanOrEqual(box(".cvt-stage").bottom - 1);
+      expect(document.querySelector(".cvt-hud-foot")?.textContent).toContain(
+        "Illustration · no photo was analysed",
+      );
+      // the band gives the drawing at least half the figure
+      expect(box(".cvt-stage").height).toBeGreaterThanOrEqual(figure.height / 2);
+    },
+  );
+
+  it.each([16, 32])(
+    "keeps the whole drawing inside the figure and clear of its band on its side at %ipx text",
+    async (px) => {
+      document.documentElement.style.fontSize = `${px}px`;
+      await page.viewport(844, 390);
+      for (const scale of ["Product", "Material"] as const) {
+        const { unmount } = render(<CvTaxonomy debugChapter={scale} />);
+        await vi.waitFor(() => expect(scroller().dataset.layout).toBe("phone"));
+        await document.fonts.ready;
+        const stage = box(".cvt-stage");
+        expect(stage.top, scale).toBeGreaterThanOrEqual(box(".cvt-sticky").top);
+        expect(stage.bottom, scale).toBeLessThanOrEqual(box(".cvt-hud-foot").top + 1);
+        unmount();
+      }
+    },
+  );
 });
 
 describe("the scene text", () => {
