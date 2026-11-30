@@ -250,6 +250,20 @@ describe("the phone figure", () => {
     expect(claim().textContent).toBe(CHAPTER_COPY.Product.title);
   });
 
+  it("counts a heading behind the scene index row as scrolled under", async () => {
+    await page.viewport(390, 844);
+    render(<CvTaxonomy />);
+    await vi.waitFor(() => expect(scroller().dataset.layout).toBe("phone"));
+    const claim = () => document.querySelector(".cvt-hud-claim") as HTMLElement;
+    scrollSceneTo("cvt-ch-Product", 0.6);
+    await vi.waitFor(() => expect(claim().dataset.shown).toBe("false"));
+    // the heading's foot sits just above the index row's foot: hidden behind it
+    const heading = document.querySelector("#cvt-ch-Product h2") as HTMLElement;
+    const row = (document.querySelector(".cvt-ind-row") as HTMLElement).getBoundingClientRect();
+    window.scrollBy({ top: heading.getBoundingClientRect().bottom - row.bottom + 2 });
+    await vi.waitFor(() => expect(claim().dataset.shown).toBe("true"));
+  });
+
   it.each([
     [390, 844],
     [360, 780],

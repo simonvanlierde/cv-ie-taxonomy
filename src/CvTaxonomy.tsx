@@ -81,13 +81,25 @@ function useActiveChapter(ref: RefObject<HTMLElement | null>, phone: boolean): C
 }
 
 /** On a phone, the scenes whose heading is on screen under the sticky figure
- *  (the lower UNDER_FIGURE_PCT of the screen): the figure repeats a scene's
- *  claim only once its heading has scrolled up out of sight, not right above it. */
+ *  and the scene index row below it: the figure repeats a scene's claim only
+ *  once its heading has scrolled up out of sight, not right above it. */
 function useHeadingsInView(ref: RefObject<HTMLElement | null>, phone: boolean) {
   const [inView, setInView] = useState<ReadonlySet<string>>(new Set());
+  const [viewport, setViewport] = useState(0);
+  useEffect(() => {
+    if (!phone) return;
+    const onResize = () => setViewport(window.innerHeight);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [phone]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: viewport re-measures the row on resize
   useEffect(() => {
     const root = ref.current;
     if (!phone || !root || typeof IntersectionObserver === "undefined") return;
+    // the row is sticky, so its foot is a fixed line on screen; off screen (a sheet is open) it covers nothing
+    const covered = Math.round(
+      root.querySelector(".cvt-ind-row")?.getBoundingClientRect().bottom ?? 0,
+    );
     const io = new IntersectionObserver(
       (entries) =>
         setInView((previous) => {
@@ -101,11 +113,13 @@ function useHeadingsInView(ref: RefObject<HTMLElement | null>, phone: boolean) {
           }
           return next;
         }),
-      { rootMargin: `-${PHONE_FIGURE_PCT}% 0px 0px 0px` },
+      {
+        rootMargin: covered > 0 ? `-${covered}px 0px 0px 0px` : `-${PHONE_FIGURE_PCT}% 0px 0px 0px`,
+      },
     );
     for (const el of root.querySelectorAll(".cvt-chapter h2")) io.observe(el);
     return () => io.disconnect();
-  }, [ref, phone]);
+  }, [ref, phone, viewport]);
   return inView;
 }
 
