@@ -1782,10 +1782,10 @@ html[data-theme="dark"] {
   border: 1px solid var(--cvt-line);
   border-radius: 8px;
   padding: 0.45rem 0.95rem;
+  /* set as the page's other buttons are: mono, sentence case */
   font-family: var(--cvt-mono);
   font-size: var(--cvt-t-2);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
   color: var(--cvt-ink);
   cursor: pointer;
 }
