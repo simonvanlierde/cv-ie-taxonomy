@@ -2313,7 +2313,8 @@ html[data-theme="dark"] {
     position: fixed;
     inset: 0 0 auto;
     height: calc(100dvh - var(--cvt-detail-height, 0px));
-    --cvt-stage-h: calc(100dvh - var(--cvt-detail-height, 0px) - 4rem);
+    /* less the figure's 0.5rem/5rem padding */
+    --cvt-stage-h: calc(100dvh - var(--cvt-detail-height, 0px) - 5.5rem);
     animation: none;
   }
   /* no air around the band: at double text its four lines need all of it */
@@ -3122,7 +3123,7 @@ html[data-theme="dark"] {
     .cvt-scroll[data-panel="open"] .cvt-sticky {
       right: 50%;
       height: 100dvh;
-      --cvt-stage-h: calc(100dvh - 4rem);
+      --cvt-stage-h: calc(100dvh - 5.5rem);
     }
 
     .cvt-chapter,

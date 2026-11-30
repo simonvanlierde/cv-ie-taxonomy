@@ -524,6 +524,18 @@ describe("mobile compact sheet polish", () => {
     }
   });
 
+  it.each([
+    [390, 844],
+    [844, 390],
+  ])("keeps the drawing beside an open sheet inside its figure at %i × %i", async (w, h) => {
+    await open("product-identity", w, h);
+    await vi.waitFor(() => {
+      const stage = rect(".cvt-stage");
+      expect(stage.top).toBeGreaterThanOrEqual(rect(".cvt-sticky").top);
+      expect(stage.bottom).toBeLessThanOrEqual(rect(".cvt-hud-foot").top + 1);
+    });
+  });
+
   it("runs the expanded sheet to the foot of the screen on its side", async () => {
     await open("component-structure", 844, 390);
     await userEvent.click(button("Read evidence"));
