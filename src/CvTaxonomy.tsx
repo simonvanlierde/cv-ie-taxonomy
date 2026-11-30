@@ -501,34 +501,11 @@ export function CvTaxonomy({
             </div>
             <div className="cvt-hud">
               {!isMobile && (
-                <nav className="cvt-hud-top" aria-label="Scenes">
-                  {/* Operable, not just an indicator: the fan's own chips are
-                      gated to their scene, so each stop is a real button that
-                      goes there and lands focus on its first chip. */}
-                  <ol className="cvt-ind">
-                    {SCALES.map((s) => (
-                      <li key={s} style={{ "--hue": SCALE_VAR[s] }}>
-                        <button
-                          type="button"
-                          data-active={chapter === s}
-                          aria-current={chapter === s ? "true" : undefined}
-                          onClick={() => goToChapter(s, !reduceMotion, true)}
-                        >
-                          {s}
-                        </button>
-                      </li>
-                    ))}
-                    <li className="cvt-ind-end">
-                      <a
-                        href="#cvt-matrix"
-                        data-active={chapter === "outro"}
-                        aria-current={chapter === "outro" ? "true" : undefined}
-                      >
-                        the map
-                      </a>
-                    </li>
-                  </ol>
-                </nav>
+                <SceneIndex
+                  className="cvt-hud-top"
+                  chapter={chapter}
+                  onGo={(s) => goToChapter(s, !reduceMotion, true)}
+                />
               )}
               {/* the phone's drawing has room beside it for the scene's claim,
                   which stays in view while its text scrolls; the heading below
@@ -559,6 +536,15 @@ export function CvTaxonomy({
               </div>
             </div>
           </div>
+          {/* under the figure, not in it: at double text size the figure has no
+              row to spare from the drawing */}
+          {isMobile && (
+            <SceneIndex
+              className="cvt-ind-row"
+              chapter={chapter}
+              onGo={(s) => goToChapter(s, !reduceMotion)}
+            />
+          )}
         </div>
 
         <div className="cvt-railcol" data-detail={selected ? "open" : undefined}>
@@ -592,6 +578,60 @@ export function CvTaxonomy({
       {/* licences live in the repo (LICENSE + README), not the chrome */}
       <SheetFooter inert={isMobile && selected !== null} />
     </div>
+  );
+}
+
+/** The scene index. Operable, not just an indicator: the fan's own chips are
+ *  gated to their scene, so each stop is a real button that goes there. */
+function SceneIndex({
+  className,
+  chapter,
+  onGo,
+}: {
+  className: string;
+  chapter: Chapter;
+  onGo: (scale: Scale) => void;
+}) {
+  const list = useRef<HTMLOListElement>(null);
+  // a row wider than the phone scrolls sideways; keep the current stop in it
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the current stop changes with the chapter
+  useEffect(() => {
+    const ol = list.current;
+    const current = ol?.querySelector<HTMLElement>('[aria-current="true"]')?.parentElement;
+    if (!ol || !current || ol.scrollWidth <= ol.clientWidth) return;
+    const box = current.getBoundingClientRect();
+    const row = ol.getBoundingClientRect();
+    if (box.left < row.left || box.right > row.right) {
+      // centred, so the stops either side show the row goes on
+      ol.scrollLeft += box.left - row.left - (row.width - box.width) / 2;
+    }
+  }, [chapter]);
+  return (
+    <nav className={className} aria-label="Scenes">
+      <ol className="cvt-ind" ref={list}>
+        {SCALES.map((s) => (
+          <li key={s} style={{ "--hue": SCALE_VAR[s] }}>
+            <button
+              type="button"
+              data-active={chapter === s}
+              aria-current={chapter === s ? "true" : undefined}
+              onClick={() => onGo(s)}
+            >
+              {s}
+            </button>
+          </li>
+        ))}
+        <li className="cvt-ind-end">
+          <a
+            href="#cvt-matrix"
+            data-active={chapter === "outro"}
+            aria-current={chapter === "outro" ? "true" : undefined}
+          >
+            the map
+          </a>
+        </li>
+      </ol>
+    </nav>
   );
 }
 

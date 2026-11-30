@@ -1,6 +1,6 @@
-import { render } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { CvTaxonomy } from "./CvTaxonomy";
 import { CHAPTER_COPY } from "./chapters";
 
@@ -183,6 +183,57 @@ describe("the phone figure", () => {
       expect(heights.size).toBe(1);
     },
   );
+
+  it.each([
+    [390, 844, 16],
+    [360, 780, 32],
+  ])("lists the scenes in one row under the figure at %i × %i and %ipx text", async (w, h, px) => {
+    document.documentElement.style.fontSize = `${px}px`;
+    await page.viewport(w, h);
+    render(<CvTaxonomy />);
+    await vi.waitFor(() => expect(scroller().dataset.layout).toBe("phone"));
+    await document.fonts.ready;
+    const index = screen.getByRole("navigation", { name: "Scenes" });
+    const stops = [...index.querySelectorAll<HTMLElement>("button, a")];
+    expect(stops.map((s) => s.textContent)).toEqual([
+      "Product",
+      "Component",
+      "Material",
+      "the map",
+    ]);
+    // one row of full-size targets, clear of the drawing and of the screen's edges
+    for (const stop of stops) {
+      expect(stop.getBoundingClientRect().height, stop.textContent ?? "").toBeGreaterThanOrEqual(
+        44,
+      );
+      expect(stop.getBoundingClientRect().top).toBeCloseTo(
+        stops[0]?.getBoundingClientRect().top ?? 0,
+        0,
+      );
+    }
+    expect(index.getBoundingClientRect().top).toBeGreaterThanOrEqual(box(".cvt-sticky").bottom - 1);
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(innerWidth);
+    // the stops work, and the current one is in view in the row
+    await userEvent.click(within(index).getByRole("button", { name: "Material" }));
+    // a smooth scroll down a page at double text size outlasts the default second
+    await vi.waitFor(() => expect(scroller().dataset.chapter).toBe("Material"), {
+      timeout: 5000,
+    });
+    const current = within(index).getByRole("button", { name: "Material" });
+    await vi.waitFor(() => expect(current).toHaveAttribute("aria-current", "true"));
+    await vi.waitFor(() => {
+      const r = current.getBoundingClientRect();
+      expect(r.left).toBeGreaterThanOrEqual(0);
+      expect(r.right).toBeLessThanOrEqual(innerWidth);
+    });
+    // the scene's heading lands under the index, not behind it
+    const heading = document.querySelector("#cvt-ch-Material h2") as HTMLElement;
+    await vi.waitFor(() =>
+      expect(heading.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        index.getBoundingClientRect().bottom,
+      ),
+    );
+  });
 
   it("repeats the claim beside the drawing once its heading has scrolled under the figure", async () => {
     await page.viewport(390, 844);

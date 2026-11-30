@@ -220,6 +220,8 @@ html[data-theme="dark"] {
 .cvt-scroll {
   /* the phone figure's height (PHONE_FIGURE_PCT in theme.ts) */
   --cvt-fig-h: 40svh;
+  /* the phone's scene index under the figure: a 44px stop and its rule */
+  --cvt-ind-h: 45px;
   --cvt-rail-max: 500px;
   --cvt-rail-gap: clamp(1rem, 2.5vw, 2.5rem);
 
@@ -2306,8 +2308,9 @@ html[data-theme="dark"] {
     border-bottom: 1px solid var(--cvt-line);
   }
   .cvt-scroll[data-panel="open"] .cvt-stagecol {
-    /* Keep the figure's original space so opening and closing cannot shift scroll. */
-    height: var(--cvt-fig-h);
+    /* Keep the figure's and the index's original space so opening and closing
+       cannot shift scroll. */
+    height: calc(var(--cvt-fig-h) + var(--cvt-ind-h));
   }
   .cvt-scroll[data-panel="open"] .cvt-sticky {
     position: fixed;
@@ -2381,11 +2384,31 @@ html[data-theme="dark"] {
   .cvt-scroll[data-chapter="outro"] .cvt-stagecol {
     position: relative;
   }
-  /* anything focused or scrolled to lands below the sticky figure, not under it */
+  /* anything focused or scrolled to lands below the sticky figure and its
+     scene index, not under them */
   .cvt-chapter,
   .cvt-hero,
   .cvt-mcell {
-    scroll-margin-top: calc(var(--cvt-fig-h) + 1rem);
+    scroll-margin-top: calc(var(--cvt-fig-h) + var(--cvt-ind-h) + 1rem);
+  }
+  /* The scene index rides under the figure, one row of 44px stops on the
+     paper the text scrolls under. At large text the row is wider than the
+     phone, so it scrolls sideways and keeps the current stop in it. */
+  .cvt-ind-row {
+    height: var(--cvt-ind-h);
+    background: var(--cvt-bg);
+    border-bottom: 1px solid var(--cvt-line);
+  }
+  .cvt-ind-row .cvt-ind {
+    height: 100%;
+    gap: 1.25rem;
+    padding: 0 1rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .cvt-ind-row .cvt-ind li:last-child {
+    padding-right: 1rem;
   }
   .cvt-outro {
     min-height: auto;
@@ -3111,11 +3134,15 @@ html[data-theme="dark"] {
       top: 0;
       height: 100svh;
     }
-    /* the stage leaves room for the phone figure's padding and foot band */
+    /* the stage leaves room for the phone figure's padding and foot band, and
+       the figure for the scene index under it */
     .cvt-sticky {
-      height: 100svh;
+      height: calc(100svh - var(--cvt-ind-h));
       border-bottom: 0;
-      --cvt-stage-h: calc(100svh - 5.5rem);
+      --cvt-stage-h: calc(100svh - var(--cvt-ind-h) - 5.5rem);
+    }
+    .cvt-ind-row {
+      border-top: 1px solid var(--cvt-line);
     }
     .cvt-scroll[data-panel="open"] .cvt-stagecol {
       height: 100svh;
