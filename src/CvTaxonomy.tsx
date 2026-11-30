@@ -691,14 +691,19 @@ const shortGloss = (gloss: string) => {
 export function MaturityKey() {
   return (
     <ul className="cvt-maturity-key" aria-label="Maturity letter key">
-      {taxonomy.meta.maturityLevels
-        .filter((level) => level.verdict !== "Strong")
-        .map((level) => (
-          <li key={level.verdict}>
-            <b>{level.letter}</b> {level.verdict}:{" "}
-            <span>{level.verdict === "Partial" ? level.gloss : shortGloss(level.gloss)}</span>
-          </li>
-        ))}
+      {taxonomy.meta.maturityLevels.map((level) => (
+        <li key={level.verdict}>
+          <b>{level.letter}</b> {level.verdict}:{" "}
+          <span>
+            {/* the empty rung is the map's finding, so the key names where it is drawn */}
+            {level.verdict === "Strong"
+              ? "no task reaches it; it is the dashed line at the top of each bay."
+              : level.verdict === "Partial"
+                ? level.gloss
+                : shortGloss(level.gloss)}
+          </span>
+        </li>
+      ))}
     </ul>
   );
 }

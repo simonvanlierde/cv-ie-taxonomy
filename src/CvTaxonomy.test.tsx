@@ -793,6 +793,17 @@ describe("reader-check guidance", () => {
   });
 });
 
+describe("the map key", () => {
+  it("names the empty Strong rung and where the map draws it", () => {
+    render(<MaturityKey />);
+    expect(
+      screen.getByRole("list", { name: "Maturity letter key" }).firstElementChild,
+    ).toHaveTextContent(
+      "S Strong: no task reaches it; it is the dashed line at the top of each bay.",
+    );
+  });
+});
+
 describe("the map caption", () => {
   it("keeps contribution guidance and its privacy warning in one closed disclosure", () => {
     render(<Outro />);
