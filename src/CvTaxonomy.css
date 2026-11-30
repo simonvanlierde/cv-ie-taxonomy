@@ -639,6 +639,8 @@ html[data-theme="dark"] {
 }
 /* font-size comes from TAG_FONT in Fan.tsx, which also sizes the plate */
 .ov-tag text {
+  /* small on a phone, hinted advances would outrun the plate sized from 0.616em */
+  text-rendering: geometricPrecision;
   font-family: var(--cvt-mono);
   font-weight: 600;
   fill: var(--cvt-tag-ink);
@@ -933,6 +935,31 @@ html[data-theme="dark"] {
   flex-wrap: wrap;
   margin-top: auto;
   padding-bottom: 14px;
+}
+/* the scene's claim beside the phone's drawing (shown in the mobile block) */
+.cvt-hud-claim {
+  display: none;
+  margin: 0;
+  font-family: var(--cvt-display);
+  font-size: var(--cvt-t-3);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  color: var(--cvt-ink);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.cvt-hud-claim[data-shown="true"] {
+  opacity: 1;
+}
+.cvt-hud-claim::before {
+  content: "";
+  display: block;
+  width: 2.5rem;
+  height: 3px;
+  margin-bottom: 0.6rem;
+  background: var(--hue);
 }
 /* The scene index reads in the same direction as the page. */
 .cvt-ind {
@@ -2256,19 +2283,21 @@ html[data-theme="dark"] {
     top: 0;
     z-index: 2;
   }
+  /* A fixed two fifths of the screen, so the scene's text has the rest and the
+     figure keeps one size from scene to scene. At large text the foot band
+     holds the two-line disclosure under the drawing, not over it; in rem, so it
+     grows with the text. */
   .cvt-sticky {
     position: relative;
-    height: calc(55svh + 2.3rem);
-    /* the foot band holds the two-line disclosure under the figure, not over
-       it; in rem, so it grows with the text */
+    height: 40svh;
     padding: 0.5rem 0 5rem;
-    --cvt-stage-h: calc(55svh - 3.2rem);
+    --cvt-stage-h: calc(40svh - 5.5rem);
     background-color: var(--cvt-bg);
     border-bottom: 1px solid var(--cvt-line);
   }
   .cvt-scroll[data-panel="open"] .cvt-stagecol {
     /* Keep the figure's original space so opening and closing cannot shift scroll. */
-    height: calc(55svh + 2.3rem);
+    height: 40svh;
   }
   .cvt-scroll[data-panel="open"] .cvt-sticky {
     position: fixed;
@@ -2277,12 +2306,41 @@ html[data-theme="dark"] {
     --cvt-stage-h: calc(100dvh - var(--cvt-detail-height, 0px) - 4rem);
     animation: none;
   }
+  /* no air around the band: at double text its four lines need all of it */
   .cvt-hud {
     inset: auto 1rem 0.4rem;
+    padding: 0;
+  }
+  .cvt-hud-foot {
+    padding-bottom: 0;
   }
   /* an open sheet states the scores caveat itself, under its title */
   .cvt-scroll[data-panel="open"] .cvt-hud .cvt-illustrative-scores {
     display: none;
+  }
+  /* At ordinary text size the drawing stands at the left of the figure and the
+     scene's claim and the disclosure take the room beside it. The compact fan
+     (viewBox 420 x 910) is narrower than its 800 x 875 box, so the box's empty sides give
+     way. Not while a sheet is open (the figure is the sheet's), and not on a
+     phone on its side, whose text already sits beside the figure. */
+  @container cvt (width >= 20rem) {
+    @media (orientation: portrait), (height > 500px) {
+      .cvt-scroll:not([data-panel="open"]) .cvt-sticky {
+        padding-bottom: 0.5rem;
+        justify-content: flex-start;
+        --cvt-stage-h: calc(40svh - 1rem);
+        --cvt-fan-w: calc(var(--cvt-stage-h) * 420 / 910);
+      }
+      .cvt-scroll:not([data-panel="open"]) .cvt-stage {
+        margin-left: calc(1rem - (var(--cvt-stage-h) * 800 / 875 - var(--cvt-fan-w)) / 2);
+      }
+      .cvt-scroll:not([data-panel="open"]) .cvt-hud {
+        inset: 0.5rem 1rem 0.4rem calc(var(--cvt-fan-w) + 2rem);
+      }
+      .cvt-scroll:not([data-panel="open"]) .cvt-hud-claim {
+        display: block;
+      }
+    }
   }
   .cvt-hero {
     min-height: auto;
@@ -2303,7 +2361,7 @@ html[data-theme="dark"] {
   .cvt-chapter,
   .cvt-hero,
   .cvt-mcell {
-    scroll-margin-top: calc(55svh + 3.3rem);
+    scroll-margin-top: calc(40svh + 1rem);
   }
   .cvt-outro {
     min-height: auto;

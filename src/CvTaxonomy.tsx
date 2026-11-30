@@ -38,10 +38,12 @@ import { BREAKPOINT_PX, SCALE_VAR, SURFACE, THEME_VARS, type Theme, VERDICT_VAR 
 import { VerdictSwatch } from "./VerdictSwatch";
 import { flyIntoMap, withViewTransition } from "./viewTransitions";
 
+const isScale = (chapter: Chapter): chapter is Scale => chapter in CHAPTER_COPY;
+
 /** Which scene the reader is in: the section crossing a line across the
  *  screen. Each scene is a section marked `data-chapter-at`. The line is the
  *  middle of the screen, or on a phone the middle of the text under the sticky
- *  figure (55% of the screen tall). Where IntersectionObserver is missing
+ *  figure (40% of the screen tall). Where IntersectionObserver is missing
  *  (jsdom), the opening scene stands. */
 function useActiveChapter(ref: RefObject<HTMLElement | null>, phone: boolean): Chapter {
   const [chapter, setChapter] = useState<Chapter>("hero");
@@ -55,12 +57,41 @@ function useActiveChapter(ref: RefObject<HTMLElement | null>, phone: boolean): C
           if (entry.isIntersecting && at) setChapter(at);
         }
       },
-      { rootMargin: phone ? "-77% 0px -23% 0px" : "-50% 0px -50% 0px" },
+      { rootMargin: phone ? "-70% 0px -30% 0px" : "-50% 0px -50% 0px" },
     );
     for (const el of root.querySelectorAll("[data-chapter-at]")) io.observe(el);
     return () => io.disconnect();
   }, [ref, phone]);
   return chapter;
+}
+
+/** On a phone, the scenes whose heading is on screen under the sticky figure
+ *  (the lower 60% of the screen): the figure repeats a scene's claim only once
+ *  its heading has scrolled up out of sight, not right above it. */
+function useHeadingsInView(ref: RefObject<HTMLElement | null>, phone: boolean) {
+  const [inView, setInView] = useState<ReadonlySet<string>>(new Set());
+  useEffect(() => {
+    const root = ref.current;
+    if (!phone || !root || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      (entries) =>
+        setInView((previous) => {
+          const next = new Set(previous);
+          for (const entry of entries) {
+            const at = (entry.target as HTMLElement).closest<HTMLElement>("[data-chapter-at]")
+              ?.dataset.chapterAt;
+            if (!at) continue;
+            if (entry.isIntersecting) next.add(at);
+            else next.delete(at);
+          }
+          return next;
+        }),
+      { rootMargin: "-40% 0px 0px 0px" },
+    );
+    for (const el of root.querySelectorAll(".cvt-chapter h2")) io.observe(el);
+    return () => io.disconnect();
+  }, [ref, phone]);
+  return inView;
 }
 
 /** The camera frame for a cell's detail: its part frame, grown to hold its own
@@ -180,6 +211,7 @@ export function CvTaxonomy({
 
   const observed = useActiveChapter(rootRef, isMobile);
   const chapter = debugChapter ?? observed;
+  const headingsInView = useHeadingsInView(rootRef, isMobile);
 
   const [selected, setSelected] = useState<Cell | null>(
     () => cells.find((c) => c.id === initialCell) ?? null,
@@ -472,6 +504,19 @@ export function CvTaxonomy({
                     </li>
                   </ol>
                 </nav>
+              )}
+              {/* the phone's drawing has room beside it for the scene's claim,
+                  which stays in view while its text scrolls; the heading below
+                  carries it for assistive tech */}
+              {isMobile && (
+                <p
+                  className="cvt-hud-claim"
+                  aria-hidden="true"
+                  data-shown={isScale(chapter) && !headingsInView.has(chapter)}
+                  style={isScale(chapter) ? { "--hue": SCALE_VAR[chapter] } : undefined}
+                >
+                  {isScale(chapter) && CHAPTER_COPY[chapter].title}
+                </p>
               )}
               <div className="cvt-hud-foot">
                 {!isMobile && (

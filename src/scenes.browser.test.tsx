@@ -2,6 +2,7 @@ import { render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { CvTaxonomy } from "./CvTaxonomy";
+import { CHAPTER_COPY } from "./chapters";
 
 /**
  * The scenes, driven by real scrolling: no scene is pinned here. jsdom has no
@@ -56,7 +57,7 @@ describe("the scenes, on real scrolling", () => {
     await page.viewport(420, 900);
     await vi.waitFor(() => expect(scroller().dataset.layout).toBe("phone"));
     // the scene's heading readable under the figure, below the middle of the screen
-    scrollSceneTo("cvt-ch-Component", 0.7);
+    scrollSceneTo("cvt-ch-Component", 0.6);
     await vi.waitFor(() => expect(scroller().dataset.chapter).toBe("Component"));
   });
 
@@ -138,5 +139,79 @@ describe("the chips on the sheet", () => {
       }
       unmount();
     }
+  });
+});
+
+describe("the phone figure", () => {
+  const box = (selector: string) =>
+    (document.querySelector(selector) as HTMLElement).getBoundingClientRect();
+  afterEach(() => {
+    document.documentElement.style.fontSize = "";
+  });
+
+  it.each([
+    [390, 844],
+    [360, 780],
+  ])(
+    "takes at most two fifths of a %i × %i screen and states the scene's finding beside the drawing",
+    async (w, h) => {
+      await page.viewport(w, h);
+      const { rerender } = render(<CvTaxonomy debugChapter="Product" />);
+      await vi.waitFor(() => expect(scroller().dataset.layout).toBe("phone"));
+      await document.fonts.ready;
+      const heights = new Set<number>();
+      for (const scale of ["Product", "Component", "Material"] as const) {
+        rerender(<CvTaxonomy debugChapter={scale} />);
+        const figure = box(".cvt-sticky");
+        expect(figure.height, scale).toBeLessThanOrEqual(0.4 * innerHeight + 1);
+        heights.add(figure.height);
+        // the claim is on screen with the drawing, inside the figure and clear of the fan
+        const claim = document.querySelector(".cvt-hud-claim") as HTMLElement;
+        expect(claim.textContent).toBe(CHAPTER_COPY[scale].title);
+        expect(claim.dataset.shown, scale).toBe("true");
+        const r = claim.getBoundingClientRect();
+        expect(r.height, scale).toBeGreaterThan(0);
+        expect(claim.scrollHeight, scale).toBeLessThanOrEqual(claim.clientHeight + 1);
+        expect(r.bottom, scale).toBeLessThanOrEqual(figure.bottom);
+        const stage = box(".cvt-stage");
+        // the compact fan is drawn 420 x 910, centred in its box
+        const fanRight = stage.left + stage.width / 2 + (stage.height * 210) / 910;
+        expect(r.left, scale).toBeGreaterThanOrEqual(fanRight);
+        expect(r.bottom, scale).toBeLessThanOrEqual(box(".cvt-hud-foot").top);
+      }
+      // a fixed cap: the figure does not resize from scene to scene
+      expect(heights.size).toBe(1);
+    },
+  );
+
+  it("repeats the claim beside the drawing once its heading has scrolled under the figure", async () => {
+    await page.viewport(390, 844);
+    render(<CvTaxonomy />);
+    await vi.waitFor(() => expect(scroller().dataset.layout).toBe("phone"));
+    const claim = () => document.querySelector(".cvt-hud-claim") as HTMLElement;
+    // the scene's heading is on screen under the figure: no second copy beside it
+    scrollSceneTo("cvt-ch-Product", 0.6);
+    await vi.waitFor(() => expect(scroller().dataset.chapter).toBe("Product"));
+    await vi.waitFor(() => expect(claim().dataset.shown).toBe("false"));
+    // read on: the heading is under the figure, so the figure states the claim
+    scrollSceneTo("cvt-ch-Product", -0.2);
+    await vi.waitFor(() => expect(claim().dataset.shown).toBe("true"));
+    expect(claim().textContent).toBe(CHAPTER_COPY.Product.title);
+  });
+
+  it("keeps the cap and the scores caveat in the figure at double text size", async () => {
+    document.documentElement.style.fontSize = "32px";
+    await page.viewport(390, 844);
+    render(<CvTaxonomy debugChapter="Product" />);
+    await vi.waitFor(() => expect(scroller().dataset.layout).toBe("phone"));
+    await document.fonts.ready;
+    const figure = box(".cvt-sticky");
+    expect(figure.height).toBeLessThanOrEqual(0.4 * innerHeight + 1);
+    const foot = box(".cvt-hud-foot");
+    expect(foot.bottom).toBeLessThanOrEqual(figure.bottom);
+    expect(foot.top).toBeGreaterThanOrEqual(box(".cvt-stage").bottom - 1);
+    expect(document.querySelector(".cvt-hud-foot")?.textContent).toContain(
+      "Scores are examples, not accuracy.",
+    );
   });
 });

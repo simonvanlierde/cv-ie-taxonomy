@@ -41,6 +41,8 @@ Changes follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- On phones, the drawing takes two fifths of the screen, not three, and the
+  scene's finding stays beside it while you read.
 - Verdict letters are spelled out where they appear: on the scale bar for the task
   you point at, under each task in the phone lists, at the foot of the map, and
   in the map's key, which now includes Strong. The split task's chip shows both
