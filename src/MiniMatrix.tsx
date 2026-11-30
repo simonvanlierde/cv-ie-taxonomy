@@ -1,4 +1,12 @@
-import { cellAt, INFO_TYPES, maturityName, SCALES, splitOf, VERDICT_LETTER } from "./data/taxonomy";
+import {
+  cellAt,
+  INFO_TYPES,
+  maturityName,
+  SCALES,
+  splitOf,
+  taskName,
+  VERDICT_LETTER,
+} from "./data/taxonomy";
 import type { Cell, Scale, Verdict } from "./data/types";
 import { cellGapTexts } from "./rubricMarks";
 import { SCALE_VAR, VERDICT_HEIGHT, VERDICT_VAR } from "./theme";
@@ -99,7 +107,7 @@ function MiniMatrixRow({
             aria-pressed={cell.id === selectedId}
             aria-label={
               cell.structurallyEmpty
-                ? `${scale} · ${info}: see parts for connections`
+                ? `${scale} · ${info}: Not applicable. ${taskName(cell)}`
                 : split
                   ? `${shown} ${scale} · ${info}: ${cell.subVerdicts?.map((s) => `${s.label} ${s.maturity}`).join("; ")}${said}`
                   : `${shown} ${scale} · ${info}: ${cell.maturity}${said}`
@@ -149,7 +157,7 @@ function MiniMatrixRow({
             {/* under the block, what it is missing; the verdict is in the letter
                 and the key above the matrix */}
             <span className="cvt-mx-name">
-              {cell.structurallyEmpty ? "see parts for connections" : missing.join(" · ")}
+              {cell.structurallyEmpty ? taskName(cell) : missing.join(" · ")}
             </span>
           </button>
         );

@@ -218,6 +218,10 @@ html[data-theme="dark"] {
    instrument (below) can stop short of it without a second, driftable
    number of its own */
 .cvt-scroll {
+  /* the phone figure's height (PHONE_FIGURE_PCT in theme.ts) */
+  --cvt-fig-h: 40svh;
+  /* the phone's scene index under the figure: a 44px stop and its rule */
+  --cvt-ind-h: 45px;
   --cvt-rail-max: 500px;
   --cvt-rail-gap: clamp(1rem, 2.5vw, 2.5rem);
 
@@ -639,6 +643,8 @@ html[data-theme="dark"] {
 }
 /* font-size comes from TAG_FONT in Fan.tsx, which also sizes the plate */
 .ov-tag text {
+  /* small on a phone, hinted advances would outrun the plate sized from 0.616em */
+  text-rendering: geometricPrecision;
   font-family: var(--cvt-mono);
   font-weight: 600;
   fill: var(--cvt-tag-ink);
@@ -934,6 +940,31 @@ html[data-theme="dark"] {
   margin-top: auto;
   padding-bottom: 14px;
 }
+/* the scene's claim beside the phone's drawing (shown in the mobile block) */
+.cvt-hud-claim {
+  display: none;
+  margin: 0;
+  font-family: var(--cvt-display);
+  font-size: var(--cvt-t-3);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  color: var(--cvt-ink);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.cvt-hud-claim[data-shown="true"] {
+  opacity: 1;
+}
+.cvt-hud-claim::before {
+  content: "";
+  display: block;
+  width: 2.5rem;
+  height: 3px;
+  margin-bottom: 0.6rem;
+  background: var(--hue);
+}
 /* The scene index reads in the same direction as the page. */
 .cvt-ind {
   list-style: none;
@@ -1145,6 +1176,14 @@ html[data-theme="dark"] {
   max-width: 46ch;
   margin: 0;
 }
+/* the scene's finding leads in full ink; its caveats follow in the dim body */
+.cvt-body strong {
+  font-weight: 600;
+  color: var(--cvt-ink);
+}
+.cvt-body + .cvt-body {
+  margin-top: 0.75em;
+}
 
 /* per-chapter cell list: mobile fallback only */
 .cvt-mgroup {
@@ -1162,7 +1201,8 @@ html[data-theme="dark"] {
   padding: max(8vh, 72px) 0 10vh;
   scroll-margin-top: 0;
 }
-.cvt-outro:focus {
+.cvt-outro:focus,
+.cvt-chapter h2:focus {
   outline: none;
 }
 /* Align the map with the drawing field. */
@@ -2256,33 +2296,91 @@ html[data-theme="dark"] {
     top: 0;
     z-index: 2;
   }
+  /* A fixed two fifths of the screen, so the scene's text has the rest and the
+     figure keeps one size from scene to scene. At large text the foot band
+     holds the illustration stamp under the drawing, not over it; in rem, so it
+     grows with the text. */
   .cvt-sticky {
     position: relative;
-    height: calc(55svh + 2.3rem);
-    /* the foot band holds the two-line disclosure under the figure, not over
-       it; in rem, so it grows with the text */
+    height: var(--cvt-fig-h);
     padding: 0.5rem 0 5rem;
-    --cvt-stage-h: calc(55svh - 3.2rem);
+    --cvt-stage-h: calc(var(--cvt-fig-h) - 5.5rem);
     background-color: var(--cvt-bg);
     border-bottom: 1px solid var(--cvt-line);
   }
   .cvt-scroll[data-panel="open"] .cvt-stagecol {
-    /* Keep the figure's original space so opening and closing cannot shift scroll. */
-    height: calc(55svh + 2.3rem);
+    /* Keep the figure's and the index's original space so opening and closing
+       cannot shift scroll. */
+    height: calc(var(--cvt-fig-h) + var(--cvt-ind-h));
   }
   .cvt-scroll[data-panel="open"] .cvt-sticky {
     position: fixed;
     inset: 0 0 auto;
     height: calc(100dvh - var(--cvt-detail-height, 0px));
-    --cvt-stage-h: calc(100dvh - var(--cvt-detail-height, 0px) - 4rem);
+    /* less the figure's 0.5rem/5rem padding */
+    --cvt-stage-h: calc(100dvh - var(--cvt-detail-height, 0px) - 5.5rem);
     animation: none;
   }
+  /* no air around the band: at double text its four lines need all of it */
   .cvt-hud {
     inset: auto 1rem 0.4rem;
+    padding: 0;
+  }
+  .cvt-hud-foot {
+    padding-bottom: 0;
   }
   /* an open sheet states the scores caveat itself, under its title */
   .cvt-scroll[data-panel="open"] .cvt-hud .cvt-illustrative-scores {
     display: none;
+  }
+  /* Held upright, the open sheet states the whole caveat, stamp included, so
+     the figure above it drops its band and is all drawing: at 200% text the
+     band alone was taller than the room the sheet leaves. */
+  @media not ((orientation: landscape) and (max-height: 500px)) {
+    .cvt-scroll[data-panel="open"] .cvt-hud {
+      display: none;
+    }
+    .cvt-scroll[data-panel="open"] .cvt-sticky {
+      padding-bottom: 0.5rem;
+      --cvt-stage-h: calc(100dvh - var(--cvt-detail-height, 0px) - 1rem);
+    }
+  }
+  /* At large text (200% leaves a 390px phone about 12rem) the scores line would
+     take a third of the figure from the drawing; the stamp stays, and an open
+     sheet states the scores caveat. The band shrinks to hold the stamp, which
+     wraps to three lines at 360px. */
+  @container cvt (width < 20rem) {
+    .cvt-hud .cvt-illustrative-scores {
+      display: none;
+    }
+    .cvt-scroll:not([data-panel="open"]) .cvt-sticky {
+      padding-bottom: 4rem;
+      --cvt-stage-h: calc(var(--cvt-fig-h) - 4.5rem);
+    }
+  }
+  /* At ordinary text size the drawing stands at the left of the figure and the
+     scene's claim and the disclosure take the room beside it. The compact fan
+     (viewBox 420 x 910) is narrower than its 800 x 875 box, so the box's empty sides give
+     way. Not while a sheet is open (the figure is the sheet's), and not on a
+     phone on its side, whose text already sits beside the figure. */
+  @container cvt (width >= 20rem) {
+    @media not ((orientation: landscape) and (max-height: 500px)) {
+      .cvt-scroll:not([data-panel="open"]) .cvt-sticky {
+        padding-bottom: 0.5rem;
+        justify-content: flex-start;
+        --cvt-stage-h: calc(var(--cvt-fig-h) - 1rem);
+        --cvt-fan-w: calc(var(--cvt-stage-h) * 420 / 910);
+      }
+      .cvt-scroll:not([data-panel="open"]) .cvt-stage {
+        margin-left: calc(1rem - (var(--cvt-stage-h) * 800 / 875 - var(--cvt-fan-w)) / 2);
+      }
+      .cvt-scroll:not([data-panel="open"]) .cvt-hud {
+        inset: 0.5rem 1rem 0.4rem calc(var(--cvt-fan-w) + 2rem);
+      }
+      .cvt-scroll:not([data-panel="open"]) .cvt-hud-claim {
+        display: block;
+      }
+    }
   }
   .cvt-hero {
     min-height: auto;
@@ -2299,11 +2397,35 @@ html[data-theme="dark"] {
   .cvt-scroll[data-chapter="outro"] .cvt-stagecol {
     position: relative;
   }
-  /* anything focused or scrolled to lands below the sticky figure, not under it */
+  /* anything focused or scrolled to lands below the sticky figure and its
+     scene index, not under them */
   .cvt-chapter,
   .cvt-hero,
   .cvt-mcell {
-    scroll-margin-top: calc(55svh + 3.3rem);
+    scroll-margin-top: calc(var(--cvt-fig-h) + var(--cvt-ind-h) + 1rem);
+  }
+  /* The scene index rides under the figure, one row of 44px stops on the
+     paper the text scrolls under. At large text the row is wider than the
+     phone, so it scrolls sideways and keeps the current stop in it. */
+  .cvt-ind-row {
+    height: var(--cvt-ind-h);
+    background: var(--cvt-bg);
+    border-bottom: 1px solid var(--cvt-line);
+  }
+  .cvt-ind-row .cvt-ind {
+    height: 100%;
+    gap: 1.25rem;
+    padding: 0 1rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .cvt-ind-row .cvt-ind li:last-child {
+    padding-right: 1rem;
+  }
+  /* overflow-x: auto clips on both axes, so the ring goes inside the stop */
+  .cvt-ind-row .cvt-ind :is(button, a):focus-visible {
+    outline-offset: -2px;
   }
   .cvt-outro {
     min-height: auto;
@@ -2745,8 +2867,11 @@ html[data-theme="dark"] {
 .cvt-rung[data-claimed="false"] i {
   border-style: dashed;
 }
+/* Absent is open ground on a dashed floor, as its bay on the map is, so it
+   does not read as one more unreached Strong; the box stays for the outline */
 .cvt-rung[data-verdict="A"] i {
-  border-style: dashed;
+  border-style: none none dashed;
+  border-bottom-width: 1.5px;
 }
 /* the instrument takes a reading: the rung of the cell under the pointer or
    focus is drawn in full ink and its swatch ruled hard, so the reader's eye can
@@ -2805,7 +2930,7 @@ html[data-theme="dark"] {
    (sources, copy link) sits under the fold with nothing to say so. Its own
    scroll timeline drives a fog of the panel ground along the bottom edge that
    lifts as the reader reaches the end; an engine without scroll timelines, or a
-   detail short enough not to scroll, shows nothing — which is the status quo. */
+   detail short enough not to scroll, shows nothing. */
 @supports (animation-timeline: scroll()) {
   .cvt-detail::after {
     content: "";
@@ -2817,6 +2942,10 @@ html[data-theme="dark"] {
     margin: -64px 0 0;
     background: linear-gradient(to bottom, transparent, var(--cvt-panel));
     pointer-events: none;
+    /* A detail too short to scroll has an inactive timeline, which leaves the
+       animation without effect: hidden here, the fog cannot settle over its
+       last line (the link back to the start). */
+    opacity: 0;
     animation: cvt-more-below linear both;
     animation-timeline: scroll(nearest);
   }
@@ -2903,7 +3032,8 @@ html[data-theme="dark"] {
   inset: auto 0 0;
   /* Content sets the height, with room for the illustrated part above it. */
   max-height: calc(100dvh - min(8rem, 6dvh));
-  padding: 1rem 1.2rem max(1rem, env(safe-area-inset-bottom));
+  --cvt-sheet-foot: max(1rem, env(safe-area-inset-bottom));
+  padding: 1rem 1.2rem var(--cvt-sheet-foot);
   overscroll-behavior: contain;
   border-left: 0;
   border-right: 0;
@@ -2912,9 +3042,25 @@ html[data-theme="dark"] {
   /* the phone's own idiom for a surface sliding up over a page — the same
      radius the peek sheet under it carries; the exception stops at the breakpoint */
   border-radius: 16px 16px 0 0;
+  /* its content gives way by the sheet's own width (the cvt-sheet block) */
+  container: cvt-sheet / inline-size;
 }
 .cvt-detail-sheet[data-expanded="true"] {
   max-height: calc(100dvh - 1rem);
+}
+/* Where the sheet is a column (on its side, and upright at large text) the
+   illustration stamp moves under the verdict, so the verdict and a split
+   verdict's parts are on the first screen; the caveat still comes before the
+   evidence. In a block sheet `order` does nothing. */
+.cvt-detail-sheet > *,
+.cvt-detail-sheet::after {
+  order: 2;
+}
+.cvt-detail-sheet > :is(.cvt-panel-head, .cvt-verdict, .cvt-subverdicts) {
+  order: 0;
+}
+.cvt-detail-sheet > .cvt-illustrative-note {
+  order: 1;
 }
 /* the compact sheet is sized to its content; the desktop scroll fog would
    fade its last lines instead of hinting at more */
@@ -2933,28 +3079,18 @@ html[data-theme="dark"] {
 .cvt-probe .cvt-glyphbox {
   view-transition-name: none;
 }
-/* Large text on a phone (200% leaves a 390px phone about 12rem): the verdict has
-   to stay on the first screen of the sheet, so the chrome above it gives up its
-   air. rem in a container query follows the reader's text size, not the device. */
+/* Large text on a phone (200% leaves a 390px phone about 12rem). rem in a
+   container query follows the reader's text size, not the device. What the
+   sheet's content gives way is the `cvt-sheet` block further down, shared with
+   a phone on its side. */
 @container cvt (width < 20rem) {
+  /* a fifth of the screen stays the drawing's, so the reader still sees what
+     the sheet is about; the sheet scrolls under that */
   .cvt-detail-sheet {
-    max-height: calc(100dvh - 0.5rem);
+    max-height: 80dvh;
+    display: flex;
+    flex-direction: column;
     padding-inline: 0.7rem;
-  }
-  /* pinned, the 3-row control stack would cover the verdict it follows */
-  .cvt-detail-sheet .cvt-detail-controls {
-    position: static;
-  }
-  /* the dialog is already named "scale · information type", and the figure shows it */
-  .cvt-detail-sheet .cvt-panel-scale {
-    display: none;
-  }
-  .cvt-detail-sheet .cvt-illustrative-note {
-    letter-spacing: 0;
-  }
-  /* a compound cell's sub-verdicts are part of its verdict, and fit only without this air */
-  .cvt-detail-sheet .cvt-verdict {
-    margin-bottom: 0.5rem;
   }
 }
 .cvt-detail-sheet h2 {
@@ -2982,10 +3118,12 @@ html[data-theme="dark"] {
   /* after the content and pinned to the sheet's foot: the verdict is the first
      thing under the title, and Previous and Next stay in reach at large text */
   position: sticky;
-  bottom: 0;
+  /* pinned, the bar reaches down through the sheet's bottom padding, so no text
+     scrolls past under its buttons; the negative margin gives that height back */
+  bottom: calc(-1 * var(--cvt-sheet-foot));
   z-index: 1;
-  margin-top: 0.3rem;
-  padding: 0.5rem 0 0;
+  margin: 0.3rem 0 calc(-1 * var(--cvt-sheet-foot));
+  padding: 0.5rem 0 var(--cvt-sheet-foot);
   background: var(--cvt-panel);
 }
 
@@ -3005,12 +3143,20 @@ html[data-theme="dark"] {
    side by side, as on the sheet. */
 @container cvt (width < 1180px) {
   @media (orientation: landscape) and (max-height: 500px) {
+    /* a column, so the stamp goes under the verdict: the figure beside the
+       sheet carries it too */
     .cvt-detail-sheet {
+      display: flex;
+      flex-direction: column;
       inset: 0 0 0 auto;
       width: 50%;
       max-height: 100dvh;
       border-radius: 0;
       border-left: 1px solid var(--hue);
+    }
+    /* full height when expanded too: the portrait gap would show the page under the bar */
+    .cvt-detail-sheet[data-expanded="true"] {
+      max-height: 100dvh;
     }
     .cvt-scroll {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -3021,10 +3167,17 @@ html[data-theme="dark"] {
       top: 0;
       height: 100svh;
     }
+    /* the stage leaves room for the phone figure's padding and foot band, and
+       the figure for the scene index under it */
     .cvt-sticky {
-      height: 100svh;
+      height: calc(100svh - var(--cvt-ind-h));
       border-bottom: 0;
-      --cvt-stage-h: calc(100svh - 2.1rem);
+      --cvt-stage-h: calc(100svh - var(--cvt-ind-h) - 5.5rem);
+    }
+    /* one rule, on top: a second one would leave the stops 43px */
+    .cvt-ind-row {
+      border-top: 1px solid var(--cvt-line);
+      border-bottom: 0;
     }
     .cvt-scroll[data-panel="open"] .cvt-stagecol {
       height: 100svh;
@@ -3032,7 +3185,7 @@ html[data-theme="dark"] {
     .cvt-scroll[data-panel="open"] .cvt-sticky {
       right: 50%;
       height: 100dvh;
-      --cvt-stage-h: calc(100dvh - 4rem);
+      --cvt-stage-h: calc(100dvh - 5.5rem);
     }
 
     .cvt-chapter,
@@ -3042,41 +3195,71 @@ html[data-theme="dark"] {
       scroll-margin-top: 1rem;
     }
     /* Large text on its side (200% leaves an 844px phone about 26rem): the
-       half-width sheet is as narrow as the portrait one at 20rem, so the same
-       chrome gives way and the verdict stays on its first screen. The
-       illustration stamp moves under the verdict: the figure beside the sheet
-       carries it too, and four mono lines over the verdict push it off. */
+       half-width sheet is as narrow as the portrait one at 20rem, so the
+       `cvt-sheet` block below applies to both. */
     @container cvt (width < 40rem) {
       .cvt-detail-sheet {
-        display: flex;
-        flex-direction: column;
-        padding-inline: 0.7rem;
+        padding: 0.5rem 0.7rem var(--cvt-sheet-foot);
       }
-      .cvt-detail-sheet > *,
-      .cvt-detail-sheet::after {
-        order: 2;
-      }
-      .cvt-detail-sheet > :is(.cvt-panel-head, .cvt-verdict, .cvt-subverdicts) {
-        order: 0;
-      }
-      .cvt-detail-sheet > .cvt-illustrative-note {
-        order: 1;
-      }
-      .cvt-detail-sheet .cvt-detail-controls {
-        position: static;
-      }
-      .cvt-detail-sheet .cvt-panel-scale {
+      /* as in portrait at large text: the stamp stays, the scores line gives
+         its height to the drawing */
+      .cvt-hud .cvt-illustrative-scores {
         display: none;
       }
-      /* a longest title wraps to six lines at the verdict's size; one step
-         down, the verdict is the largest line on the sheet */
-      .cvt-detail-sheet h2 {
-        font-size: var(--cvt-t-3);
-      }
-      .cvt-detail-sheet .cvt-panel-head {
-        margin-bottom: 0.4rem;
-      }
     }
+  }
+}
+
+/* A sheet under 20rem: large text on a phone held upright (the full-width
+   sheet) or on its side (the half-width one), which are the same 20rem of
+   sheet. The verdict, and a split verdict's two parts, have to be on the first
+   screen, so the chrome above them gives up its air (the sheet is a column
+   here, so the stamp moves under them). */
+@container cvt-sheet (width < 20rem) {
+  .cvt-detail-sheet > .cvt-illustrative-note {
+    letter-spacing: 0;
+  }
+  /* pinned, the 3-row control stack would cover the verdict it follows */
+  .cvt-detail-sheet .cvt-detail-controls {
+    position: static;
+  }
+  /* the dialog is already named "scale · information type" */
+  .cvt-detail-sheet .cvt-panel-scale {
+    display: none;
+  }
+  /* a longest title wraps to six lines at the verdict's size; one step down,
+     and the verdict at the same size, title, verdict and parts share the
+     first screen */
+  .cvt-detail-sheet h2 {
+    font-size: var(--cvt-t-3);
+    line-height: 1.15;
+  }
+  .cvt-detail-sheet .cvt-panel-head {
+    margin-bottom: 0.4rem;
+  }
+  /* the swatch stands in the first line, and the rest runs under it */
+  .cvt-detail-sheet .cvt-verdict {
+    display: flow-root;
+    padding: 0.3rem 0;
+    margin-bottom: 0.3rem;
+  }
+  .cvt-detail-sheet .cvt-verdict .cvt-glyphbox {
+    float: left;
+    margin-right: 0.5rem;
+  }
+  .cvt-detail-sheet .cvt-verdict strong {
+    font-size: var(--cvt-t-3);
+    line-height: 1.2;
+  }
+  .cvt-detail-sheet .cvt-subverdicts {
+    gap: 0.1rem;
+    margin-bottom: 0.5rem;
+  }
+  /* the mono's wide advance wraps each part to three lines here; the sans
+     holds the same words in two */
+  .cvt-detail-sheet .cvt-subverdicts li {
+    font-family: var(--cvt-sans);
+    line-height: 1.2;
   }
 }
 

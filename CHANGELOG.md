@@ -41,16 +41,37 @@ Changes follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- On phones, a row of scene names under the drawing shows where you are and
+  goes to each scene, moving keyboard focus to its heading. At 200% text the
+  row scrolls sideways.
+- On the scale bar, Absent is a dashed floor, as on the map, so it no longer
+  looks like an unreached Strong.
+- On a phone turned on its side, both parts of a split verdict show without
+  scrolling, at 200% text too.
+- On desktop, **Go to the start of the page** at the foot of a short task
+  detail is no longer faded out.
+- At 200% text on a phone held upright, an open task leaves a fifth of the
+  screen to the drawing; the task states the illustration note, so the drawing
+  above no longer repeats it.
+- On phones, the drawing takes two fifths of the screen, not three, and the
+  scene's finding stays beside it while you read.
+- Each scene's text now opens with its finding in bold, and its caveats follow
+  in a second paragraph.
+- On phones, the buttons under a task say what they do (**Show less**, **Next: Quantity**),
+  and text no longer shows through below them. See [accessibility behaviour](README.md#accessibility).
+- The two hatched cells read the same in the map, lists, table and details:
+  **Not applicable**, with connections rated in Component · Structure, in place
+  of "no maturity rating". The Component scene says what its ~82% and ~39% were
+  measured on.
 - Verdict letters are spelled out where they appear: on the scale bar for the task
   you point at, under each task in the phone lists, at the foot of the map, and
   in the map's key, which now includes Strong. The split task's chip shows both
   of its ratings.
 - The address bar names the open task, so copying it shares that task, and
   closing the task drops it from the address.
-  See [what the page shows](README.md#what-the-page-shows).
-- On phones, the drawing says its scores are examples, and the plain table's key
-  no longer runs off the screen. The scene names no longer print over the map.
-  See [what the page shows](README.md#what-the-page-shows).
+  See [development commands](README.md#development).
+- On phones, the drawing says its scores are examples (at 200% text, the open
+  task says it), and the plain table's key no longer runs off the screen. The scene names no longer print over the map.
 - Skip links and source chips are at least 24 pixels tall, and the open detail
   panel keeps a page heading for screen readers. On phones, stepping through a
   scale no longer resizes the drawing, and the verdict stays in view at 200% text.
@@ -63,8 +84,6 @@ Changes follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   See [what the page shows](README.md#what-the-page-shows).
 - Closing a phone task sheet returns keyboard focus to the task that opened it.
   See [accessibility behaviour](README.md#accessibility).
-- Cells whose connections are assessed at the parts level show no maturity rating.
-  See [how the map presents evidence](README.md#what-the-page-shows).
 - The production preview serves scripts at the same path as the build.
   See [development commands](README.md#development).
 

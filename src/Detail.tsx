@@ -13,6 +13,7 @@ import {
   cells,
   maturityLevel,
   maturityName,
+  neighbour,
   splitOf,
   taskName,
   VERDICT_LETTER,
@@ -286,14 +287,15 @@ function SheetBody({
                 className="cvt-evidence-toggle"
                 aria-expanded={expanded}
               >
-                {expanded ? "Back to compact" : "Read evidence"}
+                {expanded ? "Show less" : "Read evidence"}
               </button>
+              {/* the visible words are the whole name, so a voice user can say them */}
               <nav aria-label={`Compare ${cell.scale.toLowerCase()} cells`}>
-                <button type="button" aria-label="Previous cell" onClick={() => onNavigate?.(-1)}>
-                  Previous
+                <button type="button" onClick={() => onNavigate?.(-1)}>
+                  Previous: {neighbour(cell, -1).informationType}
                 </button>
-                <button type="button" aria-label="Next cell" onClick={() => onNavigate?.(1)}>
-                  Next
+                <button type="button" onClick={() => onNavigate?.(1)}>
+                  Next: {neighbour(cell, 1).informationType}
                 </button>
               </nav>
             </div>
@@ -346,7 +348,7 @@ function DetailPanel({
       {controls}
       {onBackToStart && (
         <button type="button" className="cvt-back-start" onClick={onBackToStart}>
-          Back to start
+          Go to the start of the page
         </button>
       )}
     </>
@@ -364,7 +366,7 @@ export function DetailBody({ cell, compact = false }: { cell: Cell; compact?: bo
         {!compact && (
           <>
             <dl className="cvt-panel-grid">
-              <Row label="Why this cell has no rating" value={cell.maturityNote} />
+              <Row label="Why this cell is not applicable" value={cell.maturityNote} />
             </dl>
             <div className="cvt-panel-foot">
               <ShareLink cellId={cell.id} />

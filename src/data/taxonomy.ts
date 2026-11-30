@@ -51,10 +51,18 @@ export function splitOf(cell: Cell): readonly [Verdict, Verdict] | undefined {
     : [second.maturity, first.maturity];
 }
 
+/** The cell `step` places along its scale's row, wrapping round at either end. */
+export function neighbour(cell: Cell, step: number): Cell {
+  const ring = cells.filter((c) => c.scale === cell.scale);
+  const index = ring.findIndex((c) => c.id === cell.id);
+  return ring[(index + step + ring.length) % ring.length] ?? cell;
+}
+
 /** The verdict as words, both sub-verdicts for a compound cell. */
 export const maturityName = (cell: Cell) => splitOf(cell)?.join(" and ") ?? cell.maturity;
 
 /** A cell's task as a heading or label; the two structurally empty cells have
- *  no task of their own, and "(structurally empty)" is not a name. */
+ *  no task of their own, and "(structurally empty)" is not a name. Every place
+ *  that names an empty cell uses this pointer, beside the state "Not applicable". */
 export const taskName = (cell: Cell) =>
-  cell.structurallyEmpty ? "Connections are assessed at the parts level" : cell.task;
+  cell.structurallyEmpty ? "Connections are rated in Component · Structure" : cell.task;

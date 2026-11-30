@@ -14,8 +14,10 @@ import {
   cellAt,
   cells,
   INFO_TYPES,
+  neighbour,
   SCALES,
   splitOf,
+  taskName,
   taxonomy,
   VERDICT_LETTER,
 } from "./data/taxonomy";
@@ -34,15 +36,26 @@ import {
 } from "./frames";
 import { RealPhoto } from "./RealPhoto";
 import { Cite } from "./References";
-import { BREAKPOINT_PX, SCALE_VAR, SURFACE, THEME_VARS, type Theme, VERDICT_VAR } from "./theme";
+import {
+  BREAKPOINT_PX,
+  PHONE_FIGURE_PCT,
+  SCALE_VAR,
+  SURFACE,
+  THEME_VARS,
+  type Theme,
+  VERDICT_VAR,
+} from "./theme";
 import { VerdictSwatch } from "./VerdictSwatch";
 import { flyIntoMap, withViewTransition } from "./viewTransitions";
+
+const isScale = (chapter: Chapter): chapter is Scale => chapter in CHAPTER_COPY;
+const UNDER_FIGURE_PCT = 100 - PHONE_FIGURE_PCT;
 
 /** Which scene the reader is in: the section crossing a line across the
  *  screen. Each scene is a section marked `data-chapter-at`. The line is the
  *  middle of the screen, or on a phone the middle of the text under the sticky
- *  figure (55% of the screen tall). Where IntersectionObserver is missing
- *  (jsdom), the opening scene stands. */
+ *  figure (PHONE_FIGURE_PCT of the screen tall). Where IntersectionObserver is
+ *  missing (jsdom), the opening scene stands. */
 function useActiveChapter(ref: RefObject<HTMLElement | null>, phone: boolean): Chapter {
   const [chapter, setChapter] = useState<Chapter>("hero");
   useEffect(() => {
@@ -55,12 +68,58 @@ function useActiveChapter(ref: RefObject<HTMLElement | null>, phone: boolean): C
           if (entry.isIntersecting && at) setChapter(at);
         }
       },
-      { rootMargin: phone ? "-77% 0px -23% 0px" : "-50% 0px -50% 0px" },
+      {
+        rootMargin: phone
+          ? `-${PHONE_FIGURE_PCT + UNDER_FIGURE_PCT / 2}% 0px -${UNDER_FIGURE_PCT / 2}% 0px`
+          : "-50% 0px -50% 0px",
+      },
     );
     for (const el of root.querySelectorAll("[data-chapter-at]")) io.observe(el);
     return () => io.disconnect();
   }, [ref, phone]);
   return chapter;
+}
+
+/** On a phone, the scenes whose heading is on screen under the sticky figure
+ *  and the scene index row below it: the figure repeats a scene's claim only
+ *  once its heading has scrolled up out of sight, not right above it. */
+function useHeadingsInView(ref: RefObject<HTMLElement | null>, phone: boolean) {
+  const [inView, setInView] = useState<ReadonlySet<string>>(new Set());
+  const [viewport, setViewport] = useState(0);
+  useEffect(() => {
+    if (!phone) return;
+    const onResize = () => setViewport(window.innerHeight);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [phone]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: viewport re-measures the column on resize
+  useEffect(() => {
+    const root = ref.current;
+    if (!phone || !root || typeof IntersectionObserver === "undefined") return;
+    // the figure and the index row stick to the top, so the column's height is
+    // the line they cover; its layout box keeps that height while a sheet is open
+    const covered = root.querySelector<HTMLElement>(".cvt-stagecol")?.offsetHeight ?? 0;
+    const io = new IntersectionObserver(
+      (entries) =>
+        setInView((previous) => {
+          const next = new Set(previous);
+          for (const entry of entries) {
+            const at = (entry.target as HTMLElement).closest<HTMLElement>("[data-chapter-at]")
+              ?.dataset.chapterAt;
+            if (!at) continue;
+            if (entry.isIntersecting) next.add(at);
+            else next.delete(at);
+          }
+          return next;
+        }),
+      {
+        rootMargin: covered > 0 ? `-${covered}px 0px 0px 0px` : `-${PHONE_FIGURE_PCT}% 0px 0px 0px`,
+      },
+    );
+    for (const el of root.querySelectorAll(".cvt-chapter h2")) io.observe(el);
+    return () => io.disconnect();
+  }, [ref, phone, viewport]);
+  return inView;
 }
 
 /** The camera frame for a cell's detail: its part frame, grown to hold its own
@@ -180,6 +239,7 @@ export function CvTaxonomy({
 
   const observed = useActiveChapter(rootRef, isMobile);
   const chapter = debugChapter ?? observed;
+  const headingsInView = useHeadingsInView(rootRef, isMobile);
 
   const [selected, setSelected] = useState<Cell | null>(
     () => cells.find((c) => c.id === initialCell) ?? null,
@@ -204,13 +264,18 @@ export function CvTaxonomy({
   const focus = hovered ?? selected;
 
   /** Scroll a scene into view. The deep link, the chapter stops and a pinned
-   *  scene share it. With `land`, focus then moves to the scene's first chip,
-   *  so a stop behaves like the skip link it is. */
+   *  scene share it. With `land`, focus then moves to the scene's first chip
+   *  (on a phone, its heading), so a stop behaves like the skip link it is. */
   const goToChapter = useCallback(
     (to: Chapter, smooth: boolean, land = false) => {
       const el = rootRef.current?.querySelector<HTMLElement>(`[data-chapter-at="${to}"]`);
       el?.scrollIntoView?.({ behavior: smooth ? "smooth" : "auto", block: "start" });
-      if (!land || isMobile) return;
+      if (!land) return;
+      if (isMobile) {
+        // the heading is in the text column, never inert, so it can take focus at once
+        el?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
+        return;
+      }
       const target = cells.find((c) => c.scale === to && !c.structurallyEmpty);
       if (!target) return;
       const landOn = () => {
@@ -279,10 +344,7 @@ export function CvTaxonomy({
         t.closest("input, textarea, select, dialog, [popover]")
       )
         return;
-      const ring = cells.filter((c) => c.scale === selected.scale);
-      const i = ring.findIndex((c) => c.id === selected.id);
-      const next = ring[(i + step + ring.length) % ring.length];
-      if (!next) return;
+      const next = neighbour(selected, step);
       e.preventDefault();
       openCell(next, `cvt-co-${next.id}`);
     };
@@ -304,14 +366,21 @@ export function CvTaxonomy({
   // The next detail reuses that leftover entry instead of pushing another, so
   // there is never more than one.
   // The entry carries a token of its own, so an entry left by an earlier mount
-  // is never mistaken for this one.
+  // is never mistaken for this one, except after a reload: an entry that still
+  // names the cell this mount opened from ?cell= is that detail's own, and gets
+  // a fresh token instead of a second entry.
   const historyEntry = useRef<string | null>(null);
   const lastEntry = useRef<string | null>(null);
   useEffect(() => {
     if (selected && !historyEntry.current) {
       const token = `${Date.now()}-${Math.random()}`;
       const state = { ...history.state, cvtDetail: token };
-      if (lastEntry.current && history.state?.cvtDetail === lastEntry.current) {
+      const reloaded =
+        !lastEntry.current &&
+        history.state?.cvtDetail &&
+        selected.id === initialCell &&
+        new URLSearchParams(location.search).get("cell") === initialCell;
+      if (reloaded || (lastEntry.current && history.state?.cvtDetail === lastEntry.current)) {
         history.replaceState(state, "");
       } else {
         history.pushState(state, "");
@@ -320,7 +389,7 @@ export function CvTaxonomy({
     } else if (!selected) {
       historyEntry.current = null;
     }
-  }, [selected]);
+  }, [selected, initialCell]);
   // The address bar names the open cell, so a reader who copies it shares what
   // they see and a reload does not reopen a closed detail. Replaced, never
   // pushed: the entry itself is managed above. Same URL as Copy link builds.
@@ -334,7 +403,15 @@ export function CvTaxonomy({
   }, [selected]);
   useEffect(() => {
     const onPop = () => {
-      if (!historyEntry.current || history.state?.cvtDetail === historyEntry.current) return;
+      if (historyEntry.current && history.state?.cvtDetail === historyEntry.current) return;
+      // Back or Forward onto an entry whose detail is not open: its ?cell= would
+      // reopen that detail on a reload or in a copied link.
+      const url = new URL(location.href);
+      if (url.searchParams.has("cell")) {
+        url.searchParams.delete("cell");
+        history.replaceState(history.state, "", url);
+      }
+      if (!historyEntry.current) return;
       historyEntry.current = null;
       closeCell();
     };
@@ -403,10 +480,8 @@ export function CvTaxonomy({
             selected.id === initialCell && !lastFocused.current ? backToStart : undefined
           }
           onNavigate={(step) => {
-            const ring = cells.filter((c) => c.scale === selected.scale);
-            const index = ring.findIndex((c) => c.id === selected.id);
-            const next = ring[(index + step + ring.length) % ring.length];
-            if (next) openCell(next, `cvt-m-${next.id}`);
+            const next = neighbour(selected, step);
+            openCell(next, `cvt-m-${next.id}`);
           }}
           compact
           modal
@@ -444,34 +519,24 @@ export function CvTaxonomy({
             </div>
             <div className="cvt-hud">
               {!isMobile && (
-                <nav className="cvt-hud-top" aria-label="Scenes">
-                  {/* Operable, not just an indicator: the fan's own chips are
-                      gated to their scene, so each stop is a real button that
-                      goes there and lands focus on its first chip. */}
-                  <ol className="cvt-ind">
-                    {SCALES.map((s) => (
-                      <li key={s} style={{ "--hue": SCALE_VAR[s] }}>
-                        <button
-                          type="button"
-                          data-active={chapter === s}
-                          aria-current={chapter === s ? "true" : undefined}
-                          onClick={() => goToChapter(s, !reduceMotion, true)}
-                        >
-                          {s}
-                        </button>
-                      </li>
-                    ))}
-                    <li className="cvt-ind-end">
-                      <a
-                        href="#cvt-matrix"
-                        data-active={chapter === "outro"}
-                        aria-current={chapter === "outro" ? "true" : undefined}
-                      >
-                        the map
-                      </a>
-                    </li>
-                  </ol>
-                </nav>
+                <SceneIndex
+                  className="cvt-hud-top"
+                  chapter={chapter}
+                  onGo={(s) => goToChapter(s, !reduceMotion, true)}
+                />
+              )}
+              {/* the phone's drawing has room beside it for the scene's claim,
+                  which stays in view while its text scrolls; the heading below
+                  carries it for assistive tech */}
+              {isMobile && (
+                <p
+                  className="cvt-hud-claim"
+                  aria-hidden="true"
+                  data-shown={isScale(chapter) && !headingsInView.has(chapter)}
+                  style={isScale(chapter) ? { "--hue": SCALE_VAR[chapter] } : undefined}
+                >
+                  {isScale(chapter) && CHAPTER_COPY[chapter].title}
+                </p>
               )}
               <div className="cvt-hud-foot">
                 {!isMobile && (
@@ -489,6 +554,15 @@ export function CvTaxonomy({
               </div>
             </div>
           </div>
+          {/* under the figure, not in it: at double text size the figure has no
+              row to spare from the drawing */}
+          {isMobile && (
+            <SceneIndex
+              className="cvt-ind-row"
+              chapter={chapter}
+              onGo={(s) => goToChapter(s, !reduceMotion, true)}
+            />
+          )}
         </div>
 
         <div className="cvt-railcol" data-detail={selected ? "open" : undefined}>
@@ -522,6 +596,60 @@ export function CvTaxonomy({
       {/* licences live in the repo (LICENSE + README), not the chrome */}
       <SheetFooter inert={isMobile && selected !== null} />
     </div>
+  );
+}
+
+/** The scene index. Operable, not just an indicator: the fan's own chips are
+ *  gated to their scene, so each stop is a real button that goes there. */
+function SceneIndex({
+  className,
+  chapter,
+  onGo,
+}: {
+  className: string;
+  chapter: Chapter;
+  onGo: (scale: Scale) => void;
+}) {
+  const list = useRef<HTMLOListElement>(null);
+  // a row wider than the phone scrolls sideways; keep the current stop in it
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the current stop changes with the chapter
+  useEffect(() => {
+    const ol = list.current;
+    const current = ol?.querySelector<HTMLElement>('[aria-current="true"]')?.parentElement;
+    if (!ol || !current || ol.scrollWidth <= ol.clientWidth) return;
+    const box = current.getBoundingClientRect();
+    const row = ol.getBoundingClientRect();
+    if (box.left < row.left || box.right > row.right) {
+      // centred, so the stops either side show the row goes on
+      ol.scrollLeft += box.left - row.left - (row.width - box.width) / 2;
+    }
+  }, [chapter]);
+  return (
+    <nav className={className} aria-label="Scenes">
+      <ol className="cvt-ind" ref={list}>
+        {SCALES.map((s) => (
+          <li key={s} style={{ "--hue": SCALE_VAR[s] }}>
+            <button
+              type="button"
+              data-active={chapter === s}
+              aria-current={chapter === s ? "true" : undefined}
+              onClick={() => onGo(s)}
+            >
+              {s}
+            </button>
+          </li>
+        ))}
+        <li className="cvt-ind-end">
+          <a
+            href="#cvt-matrix"
+            data-active={chapter === "outro"}
+            aria-current={chapter === "outro" ? "true" : undefined}
+          >
+            the map
+          </a>
+        </li>
+      </ol>
+    </nav>
   );
 }
 
@@ -672,7 +800,11 @@ const Rail = memo(function Rail({
             {/* the text pins while its scene holds the figure, so the two are
                 read together rather than in sequence */}
             <div className="cvt-chapter-inner">
-              <h2>{copy.title}</h2>
+              {/* a focus target for the phone's scene index */}
+              <h2 tabIndex={-1}>{copy.title}</h2>
+              <p className="cvt-body">
+                <strong>{copy.finding}</strong>
+              </p>
               <p className="cvt-body">{copy.body}</p>
               {scale === "Product" && (
                 <Cite
@@ -760,7 +892,6 @@ export function CellList({
         const hid = `cvt-m-${cell.id}`;
         // a compound cell shows both sub-task verdicts, as the matrix does
         const split = splitOf(cell);
-        const maturity = split ? split.join(" and ") : cell.maturity;
         return (
           <button
             key={cell.id}
@@ -771,19 +902,20 @@ export function CellList({
             onClick={() => onOpen(cell, hid)}
           >
             {/* the name is the visible text, in order, with the scale before it
-                and the verdict after it for a listener: a voice user says what
-                they see */}
+                for a listener: a voice user says what they see */}
             <span className="cvt-sr">{scale} ·</span>{" "}
             <VerdictSwatch verdict={cell.maturity} split={split} size={20} />
             <span className="cvt-mcell-info">{info}</span>{" "}
             <span className="cvt-mcell-task">
-              {cell.structurallyEmpty ? "answered at the component scale" : cell.task}
-              {/* the phone has no scale bar, so the letter's word rides under the
-                  task; a listener hears it once, in the name's end */}
+              {taskName(cell)}
+              {/* the phone has no scale bar, so the letter's word rides under the task */}
               {!cell.structurallyEmpty && (
-                <span className="cvt-mcell-verdict" aria-hidden>
-                  {split ? split.join(" / ") : cell.maturity}
-                </span>
+                <>
+                  {" "}
+                  <span className="cvt-mcell-verdict">
+                    {split ? split.join(" / ") : cell.maturity}
+                  </span>
+                </>
               )}
             </span>{" "}
             <b>
@@ -794,7 +926,7 @@ export function CellList({
                   : VERDICT_LETTER[cell.maturity]}
             </b>{" "}
             <span className="cvt-sr">
-              {cell.structurallyEmpty ? "Not applicable" : `Maturity: ${maturity}`}. Open details.
+              {cell.structurallyEmpty && "Not applicable. "}Open details.
             </span>
           </button>
         );
@@ -890,7 +1022,7 @@ function TableView() {
                     <th scope="row">{cell.scale}</th>
                     <td>{cell.informationType}</td>
                     <td>
-                      {cell.structurallyEmpty ? "See Component · Structure" : cell.task}
+                      {taskName(cell)}
                       {sub.label && <span className="cvt-subtask"> · {sub.label}</span>}
                     </td>
                     <td>

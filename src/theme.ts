@@ -12,6 +12,12 @@ export type Theme = "light" | "dark";
  *  13px chips would cover each other and the drawing. */
 export const BREAKPOINT_PX = 1180;
 
+/** The phone figure's height, in percent of the screen (`svh` in the CSS, where
+ *  it is `--cvt-fig-h`). The scene observers' root margins follow it, so the
+ *  scene line sits in the text under the figure; scripts/check-theme.ts fails
+ *  CI if the two drift. */
+export const PHONE_FIGURE_PCT = 40;
+
 // Colourblind-safe (Okabe–Ito) hue per physical scale. Maturity is NEVER colour.
 // One set per ground, each held at 3:1 against its own surface (theme.test.ts).
 // On paper, Okabe–Ito's reddish purple sits at 2.9:1, so Material takes a darker
