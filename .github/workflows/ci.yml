@@ -26,7 +26,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: pnpm/setup@a0881977cd8ea73b1ed212236c99ca10dcc80cf4 # v3.1.1
+      - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1 # v3.2.0
         with:
           runtime: node@26
           cache: true
@@ -105,7 +105,7 @@ jobs:
         with:
           name: worker-dist
           path: dist
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         if: steps.credentials.outputs.available == 'true'
       - name: Deploy production
         if: steps.credentials.outputs.available == 'true'
@@ -115,7 +115,7 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           command: deploy
           packageManager: pnpm
-          wranglerVersion: 4.136.3
+          wranglerVersion: 4.167.0
       - name: Smoke test production
         if: steps.credentials.outputs.available == 'true'
         run: node scripts/smoke-deployment.mjs https://simonvanlierde.com/cv-ie-taxonomy/ dist
@@ -188,7 +188,7 @@ jobs:
         with:
           name: worker-dist
           path: dist
-      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         if: steps.policy.outputs.deploy == 'true' && steps.credentials.outputs.available == 'true'
       - name: Create or update Preview
         id: preview
@@ -200,7 +200,7 @@ jobs:
           command: preview --name preview-${{ github.event.pull_request.number }}
           gitHubToken: ${{ secrets.GITHUB_TOKEN }}
           packageManager: pnpm
-          wranglerVersion: 4.136.3
+          wranglerVersion: 4.167.0
       - name: Smoke test Preview
         if: steps.policy.outputs.deploy == 'true' && steps.credentials.outputs.available == 'true'
         env:
