@@ -5,7 +5,7 @@ const workflows = readdirSync(".github/workflows")
   .filter((name) => name.endsWith(".yml"))
   .map((name) => ({ name, text: readFileSync(`.github/workflows/${name}`, "utf8") }));
 
-// Every workflow, so a new one that deploys with Wrangler is covered too.
+// Every workflow, so a new one that runs Wrangler under pnpm is covered too.
 const wranglerWorkflows = workflows.filter(({ text }) => text.includes("packageManager: pnpm"));
 
 it("finds the workflows that run Wrangler under pnpm", () => {
