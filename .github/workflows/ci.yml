@@ -30,6 +30,7 @@ jobs:
         with:
           runtime: node@26
           cache: true
+          save-cache: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
           install: false
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
@@ -48,9 +49,9 @@ jobs:
       - name: Resolve installed Playwright version
         id: playwright-version
         run: echo "version=$(node -e "console.log(require('playwright/package.json').version)")" >> "$GITHUB_OUTPUT"
-      - name: Cache Playwright browser binaries
+      - name: Restore Playwright browser binaries
         id: playwright-cache
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/ms-playwright
           key: playwright-chromium-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
@@ -60,6 +61,12 @@ jobs:
       - name: Install Chromium
         run: pnpm exec playwright install chromium
         if: steps.playwright-cache.outputs.cache-hit != 'true'
+      - name: Save Playwright browser binaries
+        if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && steps.playwright-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ steps.playwright-cache.outputs.cache-primary-key }}
       - run: pnpm test:browser
       - name: Build deployable assets
         run: pnpm build
