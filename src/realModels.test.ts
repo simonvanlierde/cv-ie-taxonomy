@@ -95,6 +95,21 @@ describe("the real models", () => {
     expect(pipeline).toHaveBeenCalledTimes(2);
   });
 
+  it("keeps waiting while the download makes progress", async () => {
+    vi.useFakeTimers();
+    const { REAL_MODELS, STALL_MS } = await load();
+    pipeline.mockImplementationOnce(async (_task, _model, { progress_callback }) => {
+      for (let t = 0; t < 3 * STALL_MS; t += STALL_MS - 1) {
+        await new Promise((resolve) => setTimeout(resolve, STALL_MS - 1));
+        progress_callback({ status: "progress", progress: 1 });
+      }
+      return detector;
+    });
+    const run = REAL_MODELS.Component.run(image());
+    await vi.advanceTimersByTimeAsync(4 * STALL_MS);
+    await expect(run).resolves.toEqual({ kind: "boxes", boxes: [] });
+  });
+
   it("reads the label with Tesseract from this site, and always frees its worker", async () => {
     const { REAL_MODELS } = await load();
     await expect(REAL_MODELS.Product.run(image())).resolves.toEqual({
