@@ -110,6 +110,20 @@ describe("the real models", () => {
     await expect(run).resolves.toEqual({ kind: "boxes", boxes: [] });
   });
 
+  it("disposes a detector that arrives after the download was given up", async () => {
+    vi.useFakeTimers();
+    let finish = (_: unknown) => {};
+    pipeline.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+    const { REAL_MODELS, STALL_MS } = await load();
+    const run = REAL_MODELS.Component.run(image());
+    const failed = expect(run).rejects.toThrow("the model download stopped");
+    await vi.advanceTimersByTimeAsync(STALL_MS);
+    await failed;
+    finish(detector);
+    const { dispose } = detector as unknown as { dispose: ReturnType<typeof vi.fn> };
+    await vi.waitFor(() => expect(dispose).toHaveBeenCalledTimes(1));
+  });
+
   it("reads the label with Tesseract from this site, and always frees its worker", async () => {
     const { REAL_MODELS } = await load();
     await expect(REAL_MODELS.Product.run(image())).resolves.toEqual({

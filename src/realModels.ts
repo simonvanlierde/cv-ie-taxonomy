@@ -81,9 +81,15 @@ export function toBoxes(found: Detection[], width: number, height: number): Box[
 function loadDetector(onProgress?: (percent: number) => void): Promise<Detector> {
   return new Promise<Detector>((resolve, reject) => {
     let timer: ReturnType<typeof setTimeout> | undefined;
+    // the stalled load keeps going (transformers.js takes no abort signal), so a late
+    // detector is disposed rather than kept as a second session nobody uses
+    let gaveUp = false;
     const stalled = () => {
       clearTimeout(timer);
-      timer = setTimeout(() => reject(new Error("the model download stopped")), STALL_MS);
+      timer = setTimeout(() => {
+        gaveUp = true;
+        reject(new Error("the model download stopped"));
+      }, STALL_MS);
     };
     stalled();
     import("@huggingface/transformers")
@@ -95,13 +101,15 @@ function loadDetector(onProgress?: (percent: number) => void): Promise<Detector>
         return pipeline("zero-shot-object-detection", DETECTOR, {
           revision: DETECTOR_REVISION,
           progress_callback: (info) => {
+            if (gaveUp) return;
             stalled();
             // in steps of ten, so the live region announcing it is not flooded
             if (info.status === "progress_total") onProgress?.(Math.floor(info.progress / 10) * 10);
           },
         }) as unknown as Detector;
       })
-      .then(resolve, reject)
+      .then((loaded) => (gaveUp ? loaded.dispose() : resolve(loaded)), reject)
+      .catch(() => undefined)
       .finally(() => clearTimeout(timer));
   });
 }
