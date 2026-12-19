@@ -13,17 +13,25 @@ checks without deployment credentials.
 1. Create a Worker named `cv-ie-taxonomy` in the Cloudflare account that owns the
    `simonvanlierde.com` zone. Enable its public `workers.dev` URL for pull request
    Previews.
-2. Create an API token with Account Workers Scripts: Edit and Zone Workers Routes:
-   Edit for `simonvanlierde.com`. Do not grant access to other zones.
-3. Create the `cloudflare-preview` and `cloudflare-production` environments in the
-   GitHub repository. Add `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as
-   environment secrets in both. Missing values produce a visible skip notice.
-4. Protect both environments so only trusted branches can use them. A reviewer
-   was required for `cloudflare-production` during the cutover only; production
-   now deploys from `main` without approval.
+2. Create two API tokens. The production token has Account Workers Scripts: Edit
+   and Zone Workers Routes: Edit for `simonvanlierde.com`; do not grant access to
+   other zones. The preview token has only Account Workers Scripts: Edit.
+3. Create the `cloudflare-production` and `cloudflare-preview` environments in the
+   GitHub repository. Add `CLOUDFLARE_ACCOUNT_ID` to both as an environment secret,
+   the production token to `cloudflare-production` as `CLOUDFLARE_API_TOKEN`, and
+   the preview token to `cloudflare-preview` as `CLOUDFLARE_PREVIEW_API_TOKEN`.
+   When a secret is missing, the deploy, Preview or Preview retirement job skips
+   with a notice instead of failing.
+4. Limit `cloudflare-production` to protected branches. Leave `cloudflare-preview`
+   open to pull request branches: the preview job in
+   [`ci.yml`](../.github/workflows/ci.yml) deploys only same-repository, non-draft
+   pull requests, so fork code never sees the preview token. A reviewer was
+   required for `cloudflare-production` during the cutover only; production now
+   deploys from `main` without approval.
 
-The workflows pin `cloudflare/wrangler-action` 4.1.3 and Wrangler 4.136.3. The
-Worker routes only `simonvanlierde.com/cv-ie-taxonomy` and its descendants. Other
+Deployments run `pnpm exec wrangler` from the lockfile: Wrangler is a pinned
+devDependency, installed with `--ignore-scripts`. The Worker routes only
+`simonvanlierde.com/cv-ie-taxonomy` and its descendants. Other
 paths on the domain continue to use their existing origin.
 
 ## Verify a deployment change
