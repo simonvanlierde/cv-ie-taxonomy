@@ -32,6 +32,10 @@ export function cellById(id: string): Cell {
   return cell;
 }
 
+/** A verdict's place in the maturity legend: 0 is Strong, so lower is stronger. */
+export const verdictRank = (v: Verdict) =>
+  taxonomy.meta.maturityLevels.findIndex((m) => m.verdict === v);
+
 export function maturityLevel(verdict: Verdict) {
   const level = taxonomy.meta.maturityLevels.find((m) => m.verdict === verdict);
   if (!level) throw new Error(`no maturity level for verdict ${verdict}`);
@@ -45,8 +49,7 @@ export function splitOf(cell: Cell): readonly [Verdict, Verdict] | undefined {
   const [first, second, ...rest] = cell.subVerdicts ?? [];
   if (!first || !second || rest.length > 0) return undefined;
   // stronger first: the matrix stands the block at [0] and rules [1] across it
-  const rank = (v: Verdict) => taxonomy.meta.maturityLevels.findIndex((m) => m.verdict === v);
-  return rank(first.maturity) <= rank(second.maturity)
+  return verdictRank(first.maturity) <= verdictRank(second.maturity)
     ? [first.maturity, second.maturity]
     : [second.maturity, first.maturity];
 }

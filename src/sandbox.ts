@@ -1,7 +1,7 @@
 import deposit from "./data/deposit-rubric-marks.json";
-import { cells, taxonomy } from "./data/taxonomy";
-import type { Cell, Verdict } from "./data/types";
-import { type Evidence, type Run, runsOf, verdictOf } from "./rubricMarks";
+import { cells, verdictRank } from "./data/taxonomy";
+import type { Cell } from "./data/types";
+import { completes, type Evidence, type Run, runsOf, verdictOf } from "./rubricMarks";
 
 /**
  * The "What if?" sandbox: the reader changes a cell's rubric marks and every
@@ -25,8 +25,6 @@ export function printRun(run: Pick<Run, "label"> & Marks): string {
   return run.label ? `${run.label} ${marks}` : marks;
 }
 
-const rank = (v: Verdict) => taxonomy.meta.maturityLevels.findIndex((m) => m.verdict === v);
-
 /** The cell as the reader's marks make it: new marks, verdicts and sub-verdicts.
  *  Without edits it is the paper's cell, unchanged. */
 export function withEdits(cell: Cell, edits: Marks[] | undefined): Cell {
@@ -39,13 +37,9 @@ export function withEdits(cell: Cell, edits: Marks[] | undefined): Cell {
       ? { ...marked, basis: "untested" as const }
       : marked;
   });
-  const verdicts = runs.map((run) =>
-    verdictOf({
-      ...run,
-      completes: run.evidence === "B" && run.capture === "pass" && run.deployed === "pass",
-    }),
-  );
-  const strongest = [...verdicts].sort((a, b) => rank(a) - rank(b))[0] ?? cell.maturity;
+  const verdicts = runs.map((run) => verdictOf({ ...run, completes: completes(run) }));
+  const strongest =
+    [...verdicts].sort((a, b) => verdictRank(a) - verdictRank(b))[0] ?? cell.maturity;
   return {
     ...cell,
     rubricMarks: runs.map(printRun).join("; "),
@@ -76,7 +70,7 @@ export function assumptionsOf(paper: Cell, marks: Marks[]): string[] {
   if (paper.maturity === "Strong" || withEdits(paper, marks).maturity !== "Strong") return [];
   return runsOf(paper).flatMap((run, i) => {
     const m = marks[i];
-    if (m?.evidence !== "B" || m.capture !== "pass" || m.deployed !== "pass") return [];
+    if (!m || !completes(m)) return [];
     const label = paper.subVerdicts?.[i]?.label;
     const where = label ? `for ${label.charAt(0).toLowerCase()}${label.slice(1)}` : "here";
     return [
