@@ -244,6 +244,29 @@ describe("a run belongs to its photo", () => {
     }
   });
 
+  it("says it is removing while the removal waits, and takes no second press", async () => {
+    let finish = (_: boolean) => {};
+    const del = vi.fn(() => new Promise<boolean>((resolve) => (finish = resolve)));
+    vi.stubGlobal("caches", { delete: del });
+    try {
+      const { user } = await openWithPhoto(fake(vi.fn()));
+      const remove = screen.getByRole("button", { name: /remove OWL-ViT downloads/i });
+      await user.click(remove);
+      expect(screen.getByRole("status")).toHaveTextContent("Removing saved OWL-ViT files…");
+      expect(remove).toHaveAttribute("aria-disabled", "true");
+      expect(screen.getByRole("button", { name: /analyse photo/i })).toHaveAttribute(
+        "aria-disabled",
+        "true",
+      );
+      await user.click(remove);
+      expect(del).toHaveBeenCalledTimes(1);
+      act(() => finish(true));
+      await screen.findByText(/saved OWL-ViT files have been removed/i);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("frees each photo's object URL when it is replaced, and the last on close", async () => {
     const { user, view } = await openWithPhoto(fake(vi.fn()));
     await user.upload(screen.getByLabelText(/choose another photo/i), photo());
