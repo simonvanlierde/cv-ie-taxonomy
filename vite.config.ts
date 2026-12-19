@@ -8,11 +8,14 @@ import { playwright } from "@vitest/browser-playwright";
 import { defineConfig, type Plugin } from "vite";
 
 const TESSERACT_ENG = "tesseract/eng.traineddata.gz";
-const ENG_SOURCE = "node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz";
+const ENG_SOURCE = resolve(
+  import.meta.dirname,
+  "node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz",
+);
 
 // Platforms cache a preview by image URL, so the card URL carries the PNG's hash.
 const ogVersion = createHash("sha256")
-  .update(readFileSync("public/og.png"))
+  .update(readFileSync(resolve(import.meta.dirname, "public/og.png")))
   .digest("hex")
   .slice(0, 8);
 const ogCardVersion = {
