@@ -13,23 +13,13 @@ To report a security problem, do not open an issue. Follow
 ## Send a pull request
 
 1. Fork the repository and branch from `main`.
-2. Use Node 26 or later and the pnpm version in `package.json`. Install and run the site:
-
-   ```sh
-   pnpm install
-   pnpm exec playwright install chromium
-   pnpm dev
-   ```
-
-3. Run the checks before you push:
-
-   ```sh
-   pnpm check       # Biome lint and format
-   pnpm check:theme # theme colours
-   pnpm test:all    # unit and browser tests
-   pnpm build       # TypeScript and production build
-   ```
-
+2. Set up and run the site with the commands under
+   [Development](README.md#development) in the README. `pnpm test:watch` reruns the
+   unit tests as you edit.
+3. Commit and push with the git hooks installed by `pnpm install`. Before each commit
+   they format the staged files and run `tsc --noEmit` and `pnpm check:theme`. Before
+   each push they run `pnpm test:all`, which needs Chromium from
+   `pnpm exec playwright install chromium`.
 4. Open the pull request against `main`. Say what it changes and which checks passed.
    Use a title such as `fix: correct the photo panel label` or `docs: explain a rating`.
 
@@ -45,8 +35,8 @@ Update tests when behaviour changes. A bug fix must include a regression test
 that fails before the fix.
 
 Use Vitest for logic and component tests. Use the Chromium test project when a
-test needs real browser layout, focus or accessibility behaviour. The commands
-above run both projects. TypeScript and React code must follow the rules in
+test needs real browser layout, focus or accessibility behaviour. `pnpm test:all`
+runs both projects. TypeScript and React code must follow the rules in
 [`biome.jsonc`](biome.jsonc); `pnpm format` applies the formatting rules.
 `pnpm check` enforces lint and format in CI. `pnpm build` enforces the strict
 TypeScript settings in [`tsconfig.json`](tsconfig.json).
