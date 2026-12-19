@@ -98,8 +98,8 @@ CI also runs `pnpm check` (Biome) and `pnpm check:theme`.
 ## Build and deploy
 
 `pnpm build` type-checks, then runs `vite build`. The build adds a
-Content-Security-Policy `<meta>` tag to `index.html`, because the static
-deployment has no Worker code to set headers. It also copies the Tesseract
+Content-Security-Policy `<meta>` tag to `index.html`; `public/_headers` adds what
+a meta tag cannot (frame-ancestors, nosniff, CORS). It also copies the Tesseract
 data and ONNX runtime files so the page loads them from its own origin.
 
 GitHub Actions builds `dist` and deploys it with Wrangler as a Cloudflare

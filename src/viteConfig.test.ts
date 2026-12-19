@@ -1,7 +1,9 @@
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import config, { contentSecurityPolicy } from "../vite.config";
+import config, { contentSecurityPolicy, headersAtAssetsRoot } from "../vite.config";
 
 interface Plugin {
   name: string;
@@ -97,5 +99,43 @@ describe("build plugins", () => {
     const bundle: Record<string, unknown> = { [loaded]: {}, [unused]: {} };
     plugin("drop-unused-onnx-runtime").generateBundle?.({}, bundle);
     expect(Object.keys(bundle)).toEqual([loaded]);
+  });
+});
+
+describe("Workers _headers file", () => {
+  afterEach(() => {
+    delete process.env.VITE_BASE_PATH;
+  });
+
+  // Runs the plugin on a copy of the layout Vite leaves behind for each build.
+  const build = (base?: string) => {
+    if (base) process.env.VITE_BASE_PATH = base;
+    const { outDir } = resolve({ command: "build", mode: "production" }).build;
+    const root = mkdtempSync(join(tmpdir(), "headers-"));
+    mkdirSync(join(root, outDir), { recursive: true });
+    writeFileSync(join(root, outDir, "_headers"), "/*\n");
+    const plugin = headersAtAssetsRoot() as {
+      configResolved: (config: unknown) => void;
+      closeBundle: () => void;
+    };
+    plugin.configResolved({ root, build: { outDir } });
+    plugin.closeBundle();
+    return { root, outDir };
+  };
+
+  it.each([
+    ["production", undefined],
+    ["pull request previews", "/"],
+  ])("sits at the assets root in %s builds", (_, base) => {
+    const { root, outDir } = build(base);
+    expect(existsSync(join(root, "dist", "_headers"))).toBe(true);
+    if (outDir !== "dist") expect(existsSync(join(root, outDir, "_headers"))).toBe(false);
+  });
+
+  it("is part of the build", () => {
+    const names = resolve({ command: "build", mode: "production" })
+      .plugins.flat()
+      .map((p) => p.name);
+    expect(names).toContain("workers-headers-at-assets-root");
   });
 });
