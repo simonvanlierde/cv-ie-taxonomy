@@ -1,10 +1,11 @@
 /// <reference types="vitest/config" />
 
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, renameSync } from "node:fs";
+import { resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import { playwright } from "@vitest/browser-playwright";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 
 const TESSERACT_ENG = "tesseract/eng.traineddata.gz";
 const ENG_SOURCE = "node_modules/@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz";
@@ -50,6 +51,24 @@ export const contentSecurityPolicy = {
   ],
 };
 
+// Workers reads _headers only at the assets root (dist), but Vite copies public/
+// into the nested production outDir, where Workers would serve it as a plain file.
+export function headersAtAssetsRoot(): Plugin {
+  let from = "";
+  let to = "";
+  return {
+    name: "workers-headers-at-assets-root",
+    apply: "build",
+    configResolved(config) {
+      from = resolve(config.root, config.build.outDir, "_headers");
+      to = resolve(config.root, "dist", "_headers");
+    },
+    closeBundle() {
+      if (from !== to) renameSync(from, to);
+    },
+  };
+}
+
 const deploymentBase = (command: "build" | "serve", isPreview?: boolean) =>
   process.env.VITE_BASE_PATH ?? (command === "build" || isPreview ? "/cv-ie-taxonomy/" : "/");
 
@@ -60,6 +79,7 @@ export default defineConfig(({ command, isPreview }) => ({
     react(),
     ogCardVersion,
     contentSecurityPolicy,
+    headersAtAssetsRoot(),
     // transformers.js references its default (asyncify) ONNX runtime build, so
     // Vite emits it; realModels.ts points the runtime at the plain build instead,
     // and nothing ever loads this 27 MB file
