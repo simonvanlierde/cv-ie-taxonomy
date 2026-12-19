@@ -25,9 +25,9 @@ paths on the domain continue to use their existing origin.
 
 1. Open a pull request from a branch in this repository. Confirm that its GitHub
    deployment link opens the site and updates after another commit.
-2. Run the Preview smoke check. It verifies the page, a `?cell=` deep link, the
-   privacy page, images, fonts, model runtime files and OCR language data. It also
-   requires `X-Robots-Tag: noindex`.
+2. Run the Preview smoke check. It verifies the page, that a `?cell=` URL serves
+   it, the privacy page, images, fonts, model runtime files and OCR language data.
+   It also requires `X-Robots-Tag: noindex`.
 3. Convert the pull request to draft and confirm that `Retire Preview` removes its
    URL. Mark it ready again, confirm that the Preview returns, then close or merge
    it and confirm that the URL is removed again.
