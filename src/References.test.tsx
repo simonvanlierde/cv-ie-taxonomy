@@ -49,6 +49,10 @@ describe("references", () => {
     expect(link).toHaveTextContent("doi.org/10.1111/jiec.13279");
   });
 
+  it("links every reference over https", () => {
+    for (const r of REFERENCES) expect(r.url, r.key).toMatch(/^https:\/\//);
+  });
+
   it("never surfaces a citation key to the reader", () => {
     const { container } = render(REFERENCES.map((r) => <Cite key={r.key} citeKey={r.key} />));
     // the keys are bare (no "@"), so look for each one in the rendered text
@@ -99,22 +103,22 @@ describe("CitedProse", () => {
   });
 
   it("maps two same-named mentions to distinct references, in citation order", () => {
-    // component-condition cites two different "Liu et al. 2025" papers
-    const cell = cellAt("Component", "Condition");
+    // product-quantity cites two different "Wang et al. 2025" papers, MoGe-2 then VGGT
+    const cell = cellAt("Product", "Quantity");
     render(<CitedProse text={cell.example ?? ""} citeKeys={cell.citations} />);
-    const chips = screen.getAllByRole("button");
+    const chips = screen.getAllByRole("button", { name: "Wang et al. 2025" });
     const popApa = (chip: HTMLElement | undefined) =>
       chip && document.getElementById(chip.getAttribute("popovertarget") as string)?.textContent;
-    // the two Liu papers come first, then the connector-state evidence
-    expect(chips).toHaveLength(6);
-    expect(popApa(chips[0])).not.toBe(popApa(chips[1]));
-    expect(popApa(chips[0])).toMatch(/RAISE/i);
+    expect(chips).toHaveLength(2);
+    expect(popApa(chips[0])).toMatch(/MoGe-2/);
+    expect(popApa(chips[1])).toMatch(/VGGT/);
   });
 
   it("still links a mention whose year the library disagrees with (stale preprint date)", () => {
-    // the text says "Drehwald 2023" (ICCV), the library still holds the 2022 arXiv record
-    const cell = cellAt("Material", "Identity");
-    render(<CitedProse text={cell.example ?? ""} citeKeys={cell.citations} />);
-    expect(screen.getByRole("button", { name: "Drehwald 2023" })).toBeInTheDocument();
+    // the library holds the 2023 record; the text names a 2022 preprint of it
+    const drehwald = REFERENCES.filter((r) => r.short.startsWith("Drehwald")).map((r) => r.key);
+    expect(drehwald).toHaveLength(1);
+    render(<CitedProse text="as Drehwald 2022 showed" citeKeys={drehwald} />);
+    expect(screen.getByRole("button", { name: "Drehwald 2022" })).toBeInTheDocument();
   });
 });

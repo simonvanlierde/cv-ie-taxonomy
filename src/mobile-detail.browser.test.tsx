@@ -584,3 +584,48 @@ describe("mobile compact sheet polish", () => {
     );
   });
 });
+
+// jsdom's focusin fallback pulls a stray focus back to the sheet, which hides
+// whether Tab itself wraps; only a real engine moves focus out on Tab
+describe("mobile sheet focus ring", () => {
+  const controls = () =>
+    [...dialog().querySelectorAll<HTMLElement>("button")].filter((b) => b.offsetParent !== null);
+
+  it("wraps Tab from the last control to Close", async () => {
+    await open();
+    const last = controls().at(-1) as HTMLElement;
+    last.focus();
+    await userEvent.keyboard("{Tab}");
+    expect(button("Close details")).toHaveFocus();
+  });
+
+  it("wraps Shift+Tab from the newly focused sheet to the last control", async () => {
+    await open();
+    await userEvent.tab({ shift: true });
+    expect(controls().at(-1)).toHaveFocus();
+  });
+
+  it("returns focus to the page, not to an opener taken out of the tab order", async () => {
+    const opener = await open();
+    opener.setAttribute("tabindex", "-1");
+    await userEvent.keyboard("{Escape}");
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it("stays open when a press outside turns into a scroll", async () => {
+    await open();
+    const fire = (type: string) =>
+      document.body.dispatchEvent(new PointerEvent(type, { bubbles: true }));
+    fire("pointerdown");
+    fire("pointercancel");
+    fire("click");
+    // a close renders after the event, so give one the time to land
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(screen.queryByRole("dialog")).not.toBeNull();
+    // the same press without the cancel is a light dismiss
+    fire("pointerdown");
+    fire("click");
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+});
