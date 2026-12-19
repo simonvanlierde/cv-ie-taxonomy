@@ -99,16 +99,15 @@ describe("CitedProse", () => {
   });
 
   it("maps two same-named mentions to distinct references, in citation order", () => {
-    // component-condition cites two different "Liu et al. 2025" papers
-    const cell = cellAt("Component", "Condition");
+    // product-quantity cites two different "Wang et al. 2025" papers, MoGe-2 then VGGT
+    const cell = cellAt("Product", "Quantity");
     render(<CitedProse text={cell.example ?? ""} citeKeys={cell.citations} />);
-    const chips = screen.getAllByRole("button");
+    const chips = screen.getAllByRole("button", { name: "Wang et al. 2025" });
     const popApa = (chip: HTMLElement | undefined) =>
       chip && document.getElementById(chip.getAttribute("popovertarget") as string)?.textContent;
-    // the two Liu papers come first, then the connector-state evidence
-    expect(chips).toHaveLength(6);
-    expect(popApa(chips[0])).not.toBe(popApa(chips[1]));
-    expect(popApa(chips[0])).toMatch(/RAISE/i);
+    expect(chips).toHaveLength(2);
+    expect(popApa(chips[0])).toMatch(/MoGe-2/);
+    expect(popApa(chips[1])).toMatch(/VGGT/);
   });
 
   it("still links a mention whose year the library disagrees with (stale preprint date)", () => {
