@@ -1,5 +1,6 @@
 // Renders public/og.png (1200x630): the question and the fan's head from the live page, in the
 // dark sheet. Text and the fan sit in the centred 630 px so a square crop keeps them.
+// Also takes the README's public/screenshot.png: the label-reading scene at 1600x1000, dark.
 // Run: node scripts/og-card.mjs
 import { writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -14,7 +15,15 @@ const server = await createServer({
   server: { port: 4533, strictPort: true },
 });
 await server.listen();
+const site = "http://127.0.0.1:4533";
 const browser = await chromium.launch();
+
+const shot = await browser.newPage({ viewport: { width: 1600, height: 1000 } });
+await shot.goto(`${site}/?scene=1&theme=dark`);
+await shot.waitForSelector(".cvt-fan-parts");
+await shot.waitForTimeout(1500);
+await shot.screenshot({ path: join(root, "public/screenshot.png") });
+await shot.close();
 
 // The fan as the page draws it at the top, without its read-out marks, on a transparent ground.
 const live = await browser.newPage({
@@ -22,14 +31,22 @@ const live = await browser.newPage({
   deviceScaleFactor: 2,
   colorScheme: "dark",
 });
-await live.goto("http://127.0.0.1:4533/");
+await live.goto(`${site}/`);
 await live.waitForSelector(".cvt-fan-parts");
 await live.waitForTimeout(1500);
 await live.addStyleTag({
   content: "*{background:transparent !important}.cvt-fan-marks{display:none}",
 });
+// Square on the fan's guard ring, with a margin, so a layout change cannot crop the head.
+const ring = await live.locator(".cvt-fan-parts circle.mat-steel").first().boundingBox();
+const side = ring.width * 1.15;
 const fan = await live.screenshot({
-  clip: { x: 335, y: 70, width: 495, height: 495 },
+  clip: {
+    x: ring.x + (ring.width - side) / 2,
+    y: ring.y + (ring.height - side) / 2,
+    width: side,
+    height: side,
+  },
   omitBackground: true,
 });
 await live.close();
