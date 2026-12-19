@@ -1,0 +1,12 @@
+# Production serves this site under /cv-ie-taxonomy/ and pull request Previews from
+# the hostname root, and the Worker routes only this site's paths, so /* covers both.
+# frame-ancestors has no effect in the page's <meta> CSP, so it is sent here.
+/*
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Content-Type-Options: nosniff
+
+/taxonomy.json
+  Access-Control-Allow-Origin: *
+
+/cv-ie-taxonomy/taxonomy.json
+  Access-Control-Allow-Origin: *
