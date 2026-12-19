@@ -49,6 +49,10 @@ const BASIS_BY_GLYPH: Record<string, Run["basis"]> = {
   ᵘ: "untested",
 };
 
+/** Whether a run reaches the far electrode: B · ✓ · ✓, the only Strong run. */
+export const completes = (run: Pick<Run, "evidence" | "capture" | "deployed">) =>
+  run.evidence === "B" && run.capture === "pass" && run.deployed === "pass";
+
 const isEvidence = (s: string): s is Evidence => s === "B" || s === "N" || s === "C" || s === "–";
 
 /** One printed run, e.g. `detect/seg B · ✗ᵃ · ✗` or `B · ✗ᵐ · ✓`. */
@@ -68,14 +72,8 @@ function parseRun(printed: string): Run | null {
   const basis = BASIS_BY_GLYPH[captureRaw.slice(1)] ?? null;
   const deployed: Gate = (parts[2] ?? "").startsWith("✓") ? "pass" : "fail";
 
-  return {
-    label,
-    evidence: mark,
-    basis,
-    capture,
-    deployed,
-    completes: mark === "B" && capture === "pass" && deployed === "pass",
-  };
+  const run = { label, evidence: mark, basis, capture, deployed };
+  return { ...run, completes: completes(run) };
 }
 
 /** Every run a cell prints: one, or two for a compound cell. Empty when the row

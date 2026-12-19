@@ -60,8 +60,9 @@ describe("content security policy", () => {
     expect(directives["base-uri"]).toEqual(["'self'"]);
   });
 
-  it("loads scripts only from this site", () => {
-    expect(remote(directives["script-src"])).toEqual([]);
+  it("loads scripts only from this site, with no inline script or eval", () => {
+    // blob: is the ONNX runtime's factory; wasm needs 'wasm-unsafe-eval'
+    expect(directives["script-src"]).toEqual(["'self'", "blob:", "'wasm-unsafe-eval'"]);
   });
 
   it("lets the page contact only the hosts that serve the detector's weights", () => {

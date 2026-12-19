@@ -727,11 +727,28 @@ describe("per-cell share", () => {
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
     Object.assign(navigator, { share: undefined });
 
+    // the theme survives; the dev-only scene pin and the skip-link fragment do not
+    // biome-ignore lint/security/noSecrets: a page URL, not a credential
+    history.replaceState(null, "", "/?theme=dark&scene=2#cvt-matrix");
+
     render(<CvTaxonomy initialCell="material-condition" />);
     const dialog = await screen.findByRole("complementary");
     await user.click(within(dialog).getByRole("button", { name: /copy link/i }));
 
-    expect(writeText).toHaveBeenCalledWith(expect.stringContaining("?cell=material-condition"));
+    history.replaceState(null, "", "/");
+    expect(writeText).toHaveBeenCalledWith(
+      `${location.origin}/?theme=dark&cell=material-condition`,
+    );
+  });
+
+  it("offers no share button without a share sheet or clipboard", async () => {
+    Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true });
+    Object.assign(navigator, { share: undefined });
+
+    render(<CvTaxonomy initialCell="material-condition" />);
+    const dialog = await screen.findByRole("complementary");
+
+    expect(within(dialog).queryByRole("button", { name: /copy link|share link/i })).toBeNull();
   });
 });
 
