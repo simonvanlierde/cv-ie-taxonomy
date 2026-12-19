@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { CvTaxonomy } from "./CvTaxonomy";
 import { CHAPTER_COPY } from "./chapters";
+import { cells } from "./data/taxonomy";
 
 /**
  * The scenes, driven by real scrolling: no scene is pinned here. jsdom has no
@@ -466,4 +467,30 @@ describe("the desktop detail's foot", () => {
       await vi.waitFor(() => expect(getComputedStyle(detail, "::after").opacity).toBe("0"));
     },
   );
+});
+
+describe("a chapter stop", () => {
+  it("lets go of focus once it has landed, even when the scene was already on screen", async () => {
+    render(<CvTaxonomy />);
+    const scene = document.querySelector('[data-chapter-at="Component"]') as HTMLElement;
+    scene.scrollIntoView({ block: "start" });
+    await vi.waitFor(() => expect(scroller().dataset.chapter).toBe("Component"));
+    const [first, second] = cells.filter((c) => c.scale === "Component" && !c.structurallyEmpty);
+    const chip = document.getElementById(`cvt-co-${first?.id}`) as HTMLElement;
+    await vi.waitFor(() => expect(chip.inert).toBe(false));
+    // the scene is where the stop puts it, so pressing the stop scrolls nothing
+    const index = screen.getByRole("navigation", { name: "Scenes" });
+    await userEvent.click(within(index).getByRole("button", { name: "Component" }));
+    await vi.waitFor(() => expect(chip).toHaveFocus(), { timeout: 3000 });
+    // the reader moves on; a later scroll must not pull focus back
+    const other = document.getElementById(`cvt-co-${second?.id}`) as HTMLElement;
+    other.focus();
+    const settled = new Promise((resolve) =>
+      addEventListener("scrollend", resolve, { once: true }),
+    );
+    window.scrollBy({ top: 40 });
+    await settled;
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    expect(other).toHaveFocus();
+  });
 });

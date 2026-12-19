@@ -279,12 +279,15 @@ export function CvTaxonomy({
       const target = cells.find((c) => c.scale === to && !c.structurallyEmpty);
       if (!target) return;
       const landOn = () => {
+        cancelLanding.current?.();
         const chip = document.getElementById(`cvt-co-${target.id}`);
         // only once the chapter is actually on stage; before that it is inert
         if (chip && !chip.inert) chip.focus();
       };
       // scrollend fires when the smooth scroll settles; the timeout covers engines
-      // without it, and landing twice is harmless. Both are cancellable: a pending
+      // without it and a press that scrolls nothing. Whichever fires first cancels
+      // the other, or a leftover scrollend listener would pull focus back on the
+      // reader's next scroll. Both are cancellable on unmount too: a pending
       // landing that outlives the component would move focus into a tree that is
       // no longer on the page.
       cancelLanding.current?.();
