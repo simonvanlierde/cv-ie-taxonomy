@@ -33,14 +33,14 @@ Assets include visitors' photos, the integrity of the published research data,
 and the build and deployment process. Threats include hostile pull requests,
 compromised dependencies or model files, malicious links and malformed images.
 
-| Boundary                    | What crosses                            | Control and evidence                                                                                                                                     |
-| --------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Fork to CI                  | Contributor code                        | Fork pull requests run without deployment credentials; trusted, non-draft pull requests can publish a Preview through [CI](../.github/workflows/ci.yml)  |
-| Registry to build           | Packages and action code                | [Lockfile](../pnpm-lock.yaml), action commit pins, and [Renovate updates](../renovate.json5)                                                             |
-| Model host to browser       | Model data                              | Fixed revision in [realModels.ts](../src/realModels.ts); connection allowlist in [Vite's content security policy](../vite.config.ts)                     |
-| Local file to browser model | A visitor's photo                       | Local object URL and browser decoding in [RealPhoto.tsx](../src/RealPhoto.tsx); no upload request in the model path                                      |
-| URL to page state           | Scene, theme and cell parameters        | Scene allowlist in [params.ts](../src/params.ts), theme allowlist in [main.tsx](../src/main.tsx), cell lookup in [CvTaxonomy.tsx](../src/CvTaxonomy.tsx) |
-| Build to public site        | Executable scripts and research content | Build and test jobs precede the deploy job in [CI](../.github/workflows/ci.yml)                                                                          |
+| Boundary                    | What crosses                            | Control and evidence                                                                                                                                    |
+| --------------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fork to CI                  | Contributor code                        | Fork pull requests run without deployment credentials; trusted, non-draft pull requests can publish a Preview through [CI](../.github/workflows/ci.yml) |
+| Registry to build           | Packages and action code                | [Lockfile](../pnpm-lock.yaml), which also pins the Wrangler that deploys; action commit pins; [Renovate updates](../renovate.json5)                     |
+| Model host to browser       | Model data                              | Fixed revision in [realModels.ts](../src/realModels.ts); connection allowlist in [Vite's content security policy](../vite.config.ts)                    |
+| Local file to browser model | A visitor's photo                       | Local object URL and browser decoding in [RealPhoto.tsx](../src/RealPhoto.tsx); no upload request in the model path                                     |
+| URL to page state           | Scene, theme and cell parameters        | Scene allowlist in [params.ts](../src/params.ts), theme allowlist in the same file, cell lookup in [CvTaxonomy.tsx](../src/CvTaxonomy.tsx)              |
+| Build to public site        | Executable scripts and research content | Build and test jobs precede the deploy job in [CI](../.github/workflows/ci.yml)                                                                         |
 
 ## Secure design and common weaknesses
 

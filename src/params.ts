@@ -11,3 +11,9 @@ export function parseScene(raw: string | null): Chapter | undefined {
   if (raw === null || !/^[0-4]$/.test(raw.trim())) return undefined;
   return SCENES[Number(raw)];
 }
+
+/** `?theme=dark|light` forces a theme. Anything else follows the reader's
+ *  system setting. */
+export function parseTheme(raw: string | null): "dark" | "light" | undefined {
+  return raw === "dark" || raw === "light" ? raw : undefined;
+}

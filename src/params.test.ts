@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseScene } from "./params";
+import { parseScene, parseTheme } from "./params";
 
 describe("?scene= pin", () => {
   it("maps 0–4 to the scenes in reading order", () => {
@@ -13,5 +13,19 @@ describe("?scene= pin", () => {
       expect(parseScene(raw), `?scene=${raw}`).toBeUndefined();
     }
     expect(parseScene(null)).toBeUndefined();
+  });
+});
+
+describe("?theme= override", () => {
+  it("accepts dark and light", () => {
+    expect(parseTheme("dark")).toBe("dark");
+    expect(parseTheme("light")).toBe("light");
+  });
+
+  it("leaves the system setting in charge for anything else", () => {
+    for (const raw of ["", "Dark", "auto", " light", "system"]) {
+      expect(parseTheme(raw), `?theme=${raw}`).toBeUndefined();
+    }
+    expect(parseTheme(null)).toBeUndefined();
   });
 });

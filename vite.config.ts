@@ -107,6 +107,19 @@ export default defineConfig(({ command, isPreview }) => ({
         });
       },
     },
+    // The data and its schema, byte for byte, at fixed URLs for other tools;
+    // docs/interface.md is the contract
+    {
+      name: "taxonomy-data",
+      generateBundle() {
+        for (const [fileName, path] of [
+          ["taxonomy.json", "src/data/taxonomy.json"],
+          ["taxonomy.schema.json", "docs/taxonomy.schema.json"],
+        ] as const) {
+          this.emitFile({ type: "asset", fileName, source: readFileSync(path) });
+        }
+      },
+    },
   ],
   // transformers.js is one lazy 540 kB chunk, loaded only when a reader runs a
   // real model; the page's own bundle stays near 330 kB
