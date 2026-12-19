@@ -10,7 +10,7 @@ import {
 
 type State =
   | { status: "idle" }
-  | { status: "running" }
+  | { status: "running"; percent?: number }
   | { status: "done"; reading: Reading; ms: number }
   | { status: "error"; message: string }
   | { status: "removed" };
@@ -94,7 +94,9 @@ function RealPhotoPanel({ scale, model }: { scale: Scale; model: RealModel }) {
     setState({ status: "running" });
     const start = performance.now();
     try {
-      const reading = await model.run(img);
+      const reading = await model.run(img, (percent) => {
+        if (id === runId.current) setState({ status: "running", percent });
+      });
       if (id !== runId.current) return;
       setState({ status: "done", reading, ms: Math.round(performance.now() - start) });
     } catch (error) {
@@ -206,7 +208,13 @@ function RealPhotoPanel({ scale, model }: { scale: Scale; model: RealModel }) {
 function Result({ state, model }: { state: State; model: RealModel }) {
   return (
     <div className="cvt-real-result" role="status">
-      {state.status === "running" && <p>Running {model.name}…</p>}
+      {state.status === "running" && (
+        <p>
+          {state.percent !== undefined && state.percent < 100
+            ? `Downloading ${model.name}: ${state.percent}%`
+            : `Running ${model.name}…`}
+        </p>
+      )}
       {state.status === "error" && <p className="cvt-real-error">{state.message}</p>}
       {state.status === "done" && <Answer state={state} model={model} />}
       {state.status === "removed" && (

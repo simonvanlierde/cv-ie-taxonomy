@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RealPhoto } from "./RealPhoto";
@@ -86,10 +86,24 @@ describe("real-model mode", () => {
     const { user } = await openWithPhoto(fake(run));
     await user.click(screen.getByRole("button", { name: /analyse photo/i }));
 
-    expect(run).toHaveBeenCalledWith(screen.getByAltText("Your photo"));
+    expect(run).toHaveBeenCalledWith(screen.getByAltText("Your photo"), expect.any(Function));
     const result = await screen.findByRole("status");
     expect(result).toHaveTextContent(/one photo, not a test of reliability · Fake detector/i);
     expect(within(result).getByRole("listitem")).toHaveTextContent("an electric motor, score 0.42");
+  });
+
+  it("shows how far the download has got, then that the model runs", async () => {
+    let report = (_: number) => {};
+    const run = vi.fn((_image, onProgress) => {
+      report = onProgress;
+      return new Promise<never>(() => {});
+    }) as RealModel["run"];
+    const { user } = await openWithPhoto(fake(run));
+    await user.click(screen.getByRole("button", { name: /analyse photo/i }));
+    act(() => report(40));
+    expect(screen.getByRole("status")).toHaveTextContent("Downloading Fake detector: 40%");
+    act(() => report(100));
+    expect(screen.getByRole("status")).toHaveTextContent("Running Fake detector…");
   });
 
   it("says plainly when the model cannot run", async () => {
