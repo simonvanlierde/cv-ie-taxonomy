@@ -6,9 +6,36 @@ if (!site) throw new Error("usage: node scripts/smoke-deployment.mjs <site URL> 
 
 const base = new URL(site.endsWith("/") ? site : `${site}/`);
 
+// A fresh deployment can answer 404 or 5xx for a few seconds while it propagates.
+const ATTEMPTS = 4;
+const RETRY_DELAY_MS = 5_000;
+// The ONNX runtime's .wasm is about 14 MB.
+const FETCH_TIMEOUT_MS = 30_000;
+
+async function fetchWithRetry(url) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const response = await fetch(url, {
+        redirect: "follow",
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      });
+      if (response.ok || attempt === ATTEMPTS) return response;
+      await response.body?.cancel();
+    } catch (error) {
+      if (attempt === ATTEMPTS) throw new Error(`${url}: ${error.message}`, { cause: error });
+    }
+    await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+  }
+}
+
 async function check(url, expectedHeader) {
-  const response = await fetch(url, { redirect: "follow" });
+  const response = await fetchWithRetry(url);
   if (!response.ok) throw new Error(`${url}: ${response.status}`);
+  // WebAssembly.instantiateStreaming rejects any other type.
+  const type = response.headers.get("content-type") ?? "";
+  if (url.pathname.endsWith(".wasm") && !type.startsWith("application/wasm")) {
+    throw new Error(`${url}: served as ${type || "no content type"}, not application/wasm`);
+  }
   if (expectedHeader && !response.headers.get("x-robots-tag")?.includes(expectedHeader)) {
     throw new Error(`${url}: missing X-Robots-Tag: ${expectedHeader}`);
   }
