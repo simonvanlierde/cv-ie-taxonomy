@@ -334,11 +334,17 @@ describe("theme has a single owner", () => {
 
   it("restores the host document on unmount", () => {
     document.documentElement.removeAttribute("data-theme");
+    const meta = document.head.appendChild(document.createElement("meta"));
+    meta.name = "theme-color";
+    meta.content = "#f7f8f5";
     const { unmount } = render(<CvTaxonomy theme="dark" />);
     expect(document.documentElement).toHaveAttribute("data-theme", "dark");
+    expect(meta.content).not.toBe("#f7f8f5");
 
     unmount();
     expect(document.documentElement).not.toHaveAttribute("data-theme");
+    expect(meta.content).toBe("#f7f8f5");
+    meta.remove();
   });
 
   // There is no in-page theme control: `?theme=` wins, and without it the OS
