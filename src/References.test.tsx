@@ -111,9 +111,10 @@ describe("CitedProse", () => {
   });
 
   it("still links a mention whose year the library disagrees with (stale preprint date)", () => {
-    // the text says "Drehwald 2023" (ICCV), the library still holds the 2022 arXiv record
-    const cell = cellAt("Material", "Identity");
-    render(<CitedProse text={cell.example ?? ""} citeKeys={cell.citations} />);
-    expect(screen.getByRole("button", { name: "Drehwald 2023" })).toBeInTheDocument();
+    // the library holds the 2023 record; the text names a 2022 preprint of it
+    const drehwald = REFERENCES.filter((r) => r.short.startsWith("Drehwald")).map((r) => r.key);
+    expect(drehwald).toHaveLength(1);
+    render(<CitedProse text="as Drehwald 2022 showed" citeKeys={drehwald} />);
+    expect(screen.getByRole("button", { name: "Drehwald 2022" })).toBeInTheDocument();
   });
 });
