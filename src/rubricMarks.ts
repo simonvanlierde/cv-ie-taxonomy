@@ -53,9 +53,7 @@ const isEvidence = (s: string): s is Evidence => s === "B" || s === "N" || s ===
 
 /** One printed run, e.g. `detect/seg B · ✗ᵃ · ✗` or `B · ✗ᵐ · ✓`. */
 function parseRun(printed: string): Run | null {
-  // drop the parenthetical prose some rows carry after the marks
-  const marks = printed.replace(/\(.*?\)/g, "").trim();
-  const parts = marks.split("·").map((p) => p.trim());
+  const parts = printed.split("·").map((p) => p.trim());
   if (parts.length !== 3) return null;
 
   // a compound row prefixes its sub-task name to the evidence mark
