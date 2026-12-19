@@ -3,7 +3,6 @@ import { frameFor } from "./CvTaxonomy";
 import { cells } from "./data/taxonomy";
 import { chipFrame } from "./Fan";
 import { CHAPTER_FRAMES, cameraTransform, clampFrame, FRAMES, VIEW } from "./frames";
-import { frameOf } from "./test-helpers";
 
 const inside = (f: { x: number; y: number; w: number; h: number }) =>
   f.x >= VIEW.x && f.y >= VIEW.y && f.x + f.w <= VIEW.x + VIEW.w && f.y + f.h <= VIEW.y + VIEW.h;
@@ -11,8 +10,9 @@ const inside = (f: { x: number; y: number; w: number; h: number }) =>
 describe("frames", () => {
   it("has an in-bounds frame for every taxonomy cell", () => {
     for (const c of cells) {
-      expect(FRAMES[c.id], `frame for ${c.id}`).toBeDefined();
-      expect(inside(frameOf(c.id)), `frame for ${c.id} inside VIEW`).toBe(true);
+      const f = FRAMES[c.id];
+      expect(f, `frame for ${c.id}`).toBeDefined();
+      if (f) expect(inside(f), `frame for ${c.id} inside VIEW`).toBe(true);
     }
   });
 
