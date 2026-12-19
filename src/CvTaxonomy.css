@@ -1672,6 +1672,11 @@ html[data-theme="dark"] {
   border: 1px solid var(--cvt-line);
 }
 /* the model's own boxes, drawn over the photo; the list below says the same */
+.cvt-real-boxes {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+}
 .cvt-real-boxes span {
   position: absolute;
   border: 2px solid var(--cvt-warn);
@@ -1685,6 +1690,11 @@ html[data-theme="dark"] {
   font-size: var(--cvt-t-2);
   font-weight: 400;
   white-space: nowrap;
+  /* --room: the photo's width fraction right of the box's left edge; the list
+     below the photo carries the full label */
+  max-width: calc(var(--room) * 100cqw);
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--cvt-bg);
   background: var(--cvt-warn);
 }
