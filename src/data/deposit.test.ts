@@ -4,7 +4,7 @@ import deposit from "./deposit-rubric-marks.json";
 import { cellById, cells } from "./taxonomy";
 
 // A copy of the article's deposited rubric-marks.json. To update it, rebuild the
-// deposit, copy the file here, and change taxonomy.json until this test passes.
+// deposit, copy the file here, and run `pnpm gen:data`.
 
 // "Component · Structure (BoC)" -> "component-structure"
 const idOf = (name: string) =>
