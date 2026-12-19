@@ -735,12 +735,20 @@ describe("per-cell share", () => {
     const dialog = await screen.findByRole("complementary");
     await user.click(within(dialog).getByRole("button", { name: /copy link/i }));
 
-    const copied = new URL(String(writeText.mock.calls[0]?.[0]));
     history.replaceState(null, "", "/");
-    expect(copied.searchParams.get("cell")).toBe("material-condition");
-    expect(copied.searchParams.get("theme")).toBe("dark");
-    expect(copied.searchParams.has("scene")).toBe(false);
-    expect(copied.hash).toBe("");
+    expect(writeText).toHaveBeenCalledWith(
+      `${location.origin}/?theme=dark&cell=material-condition`,
+    );
+  });
+
+  it("offers no share button without a share sheet or clipboard", async () => {
+    Object.defineProperty(navigator, "clipboard", { value: undefined, configurable: true });
+    Object.assign(navigator, { share: undefined });
+
+    render(<CvTaxonomy initialCell="material-condition" />);
+    const dialog = await screen.findByRole("complementary");
+
+    expect(within(dialog).queryByRole("button", { name: /copy link|share link/i })).toBeNull();
   });
 });
 
