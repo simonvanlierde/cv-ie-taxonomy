@@ -10,9 +10,10 @@ import {
 
 type State =
   | { status: "idle" }
-  | { status: "running" }
+  | { status: "running"; percent?: number }
   | { status: "done"; reading: Reading; ms: number }
   | { status: "error"; message: string }
+  | { status: "removing" }
   | { status: "removed" };
 
 // shortcut: no downscale before the models; rejecting oversize input is enough, add one if memory errors appear
@@ -87,14 +88,18 @@ function RealPhotoPanel({ scale, model }: { scale: Scale; model: RealModel }) {
     setOwn(null);
     reject("That photo is larger than 50 megapixels. Choose a smaller one.");
   };
+  // removeDownloads waits for any run in flight, in either scene, so removing can take a while
+  const busy = state.status === "running" || state.status === "removing";
   const run = async () => {
     const img = image.current;
-    if (!img || state.status === "running") return;
+    if (!img || busy) return;
     const id = ++runId.current;
     setState({ status: "running" });
     const start = performance.now();
     try {
-      const reading = await model.run(img);
+      const reading = await model.run(img, (percent) => {
+        if (id === runId.current) setState({ status: "running", percent });
+      });
       if (id !== runId.current) return;
       setState({ status: "done", reading, ms: Math.round(performance.now() - start) });
     } catch (error) {
@@ -169,7 +174,7 @@ function RealPhotoPanel({ scale, model }: { scale: Scale; model: RealModel }) {
         </label>
         {src && (
           // aria-disabled, not disabled: a disabled button drops the focus it holds
-          <button type="button" onClick={run} aria-disabled={state.status === "running"}>
+          <button type="button" onClick={run} aria-disabled={busy}>
             Analyse photo
           </button>
         )}
@@ -177,11 +182,10 @@ function RealPhotoPanel({ scale, model }: { scale: Scale; model: RealModel }) {
         {scale !== "Product" && (
           <button
             type="button"
-            // removeDownloads waits for any download in flight; this only keeps the
-            // button quiet while this panel's own run is going
-            aria-disabled={state.status === "running"}
+            aria-disabled={busy}
             onClick={async () => {
-              if (state.status === "running") return;
+              if (busy) return;
+              setState({ status: "removing" });
               try {
                 await removeDownloads();
                 setState({ status: "removed" });
@@ -206,7 +210,14 @@ function RealPhotoPanel({ scale, model }: { scale: Scale; model: RealModel }) {
 function Result({ state, model }: { state: State; model: RealModel }) {
   return (
     <div className="cvt-real-result" role="status">
-      {state.status === "running" && <p>Running {model.name}…</p>}
+      {state.status === "running" && (
+        <p>
+          {state.percent !== undefined && state.percent < 100
+            ? `Downloading ${model.name}: ${state.percent}%`
+            : `Running ${model.name}…`}
+        </p>
+      )}
+      {state.status === "removing" && <p>Removing saved OWL-ViT files…</p>}
       {state.status === "error" && <p className="cvt-real-error">{state.message}</p>}
       {state.status === "done" && <Answer state={state} model={model} />}
       {state.status === "removed" && (
