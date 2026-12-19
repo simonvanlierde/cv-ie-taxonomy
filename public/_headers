@@ -10,3 +10,9 @@
 
 /cv-ie-taxonomy/taxonomy.json
   Access-Control-Allow-Origin: *
+
+/taxonomy.schema.json
+  Access-Control-Allow-Origin: *
+
+/cv-ie-taxonomy/taxonomy.schema.json
+  Access-Control-Allow-Origin: *
