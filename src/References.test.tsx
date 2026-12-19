@@ -49,6 +49,10 @@ describe("references", () => {
     expect(link).toHaveTextContent("doi.org/10.1111/jiec.13279");
   });
 
+  it("links every reference over https", () => {
+    for (const r of REFERENCES) expect(r.url, r.key).toMatch(/^https:\/\//);
+  });
+
   it("never surfaces a citation key to the reader", () => {
     const { container } = render(REFERENCES.map((r) => <Cite key={r.key} citeKey={r.key} />));
     // the keys are bare (no "@"), so look for each one in the rendered text
