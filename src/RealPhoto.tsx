@@ -141,6 +141,7 @@ function RealPhotoPanel({ scale, model }: { scale: Scale; model: RealModel }) {
                   // biome-ignore lint/suspicious/noArrayIndexKey: each reading replaces the whole list, never reorders it; two boxes can share a label and position
                   key={i}
                   style={{
+                    "--room": 1 - b.x,
                     left: `${b.x * 100}%`,
                     top: `${b.y * 100}%`,
                     width: `${b.w * 100}%`,
