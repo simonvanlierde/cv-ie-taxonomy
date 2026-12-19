@@ -34,6 +34,8 @@ beforeEach(() => {
 });
 
 describe("the real models", () => {
+  afterEach(() => vi.useRealTimers());
+
   it("loads nothing until a model runs", async () => {
     await load();
     expect(pipeline).not.toHaveBeenCalled();
@@ -65,6 +67,30 @@ describe("the real models", () => {
     const { REAL_MODELS } = await load();
     pipeline.mockRejectedValueOnce(new Error("offline"));
     await expect(REAL_MODELS.Component.run(image())).rejects.toThrow("offline");
+    await REAL_MODELS.Component.run(image());
+    expect(pipeline).toHaveBeenCalledTimes(2);
+  });
+
+  it("passes the download's progress on in steps of ten", async () => {
+    pipeline.mockImplementation(async (_task, _model, { progress_callback }) => {
+      progress_callback({ status: "progress", progress: 99 });
+      progress_callback({ status: "progress_total", progress: 47.3 });
+      return detector;
+    });
+    const { REAL_MODELS } = await load();
+    const onProgress = vi.fn();
+    await REAL_MODELS.Component.run(image(), onProgress);
+    expect(onProgress.mock.calls).toEqual([[40]]);
+  });
+
+  it("gives up a download that stops, and lets it be retried", async () => {
+    vi.useFakeTimers();
+    pipeline.mockReturnValueOnce(new Promise(() => {}));
+    const { REAL_MODELS, STALL_MS } = await load();
+    const run = REAL_MODELS.Component.run(image());
+    const failed = expect(run).rejects.toThrow("the model download stopped");
+    await vi.advanceTimersByTimeAsync(STALL_MS);
+    await failed;
     await REAL_MODELS.Component.run(image());
     expect(pipeline).toHaveBeenCalledTimes(2);
   });
@@ -153,6 +179,22 @@ describe("removing the downloads", () => {
     );
     await expect(removeDownloads()).rejects.toThrow("boom");
     expect(del).toHaveBeenCalledWith("transformers-cache");
+  });
+
+  it("waits for another scene's run before disposing the detector", async () => {
+    const { REAL_MODELS, removeDownloads } = await load();
+    await REAL_MODELS.Component.run(image());
+    let finish = (_: unknown) => {};
+    detector.mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+    const run = REAL_MODELS.Material.run(image());
+    await vi.waitFor(() => expect(detector).toHaveBeenCalledTimes(2));
+    const removed = removeDownloads();
+    const { dispose } = detector as unknown as { dispose: ReturnType<typeof vi.fn> };
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(dispose).not.toHaveBeenCalled();
+    finish([]);
+    await Promise.all([run, removed]);
+    expect(dispose).toHaveBeenCalledTimes(1);
   });
 
   it("waits for a download in flight, so its files cannot land after the delete", async () => {

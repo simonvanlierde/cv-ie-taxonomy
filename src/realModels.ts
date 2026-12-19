@@ -32,7 +32,8 @@ export interface RealModel {
   size: string;
   /** where that download comes from, said plainly */
   source: string;
-  run(image: HTMLImageElement): Promise<Reading>;
+  /** onProgress gets the download's percentage in steps of ten, while the first run downloads */
+  run(image: HTMLImageElement, onProgress?: (percent: number) => void): Promise<Reading>;
 }
 
 // OWL-ViT: an open-vocabulary detector built on CLIP, so the paper's zero-shot
@@ -58,6 +59,10 @@ type Detector = ((
   dispose(): Promise<void>;
 };
 let detector: Promise<Detector> | null = null;
+/** detector runs not yet finished, so removeDownloads never disposes one mid-run */
+const running = new Set<Promise<unknown>>();
+/** a download with no progress for this long is given up, so the reader can try again */
+export const STALL_MS = 60_000;
 
 /** Detections in pixels → boxes as fractions of the photo, best first. */
 export function toBoxes(found: Detection[], width: number, height: number): Box[] {
@@ -73,23 +78,56 @@ export function toBoxes(found: Detection[], width: number, height: number): Box[
     .sort((a, b) => b.score - a.score);
 }
 
-async function detect(image: HTMLImageElement, labels: string[]): Promise<Reading> {
-  // a failed load (offline, a blocked CDN) is not cached: the next press retries
-  detector ??= import("@huggingface/transformers")
-    .then(({ env, pipeline }) => {
-      // the plain SIMD build: this page runs the WASM backend only, and this build
-      // runs in every browser that has WebAssembly SIMD
-      if (env.backends.onnx.wasm) env.backends.onnx.wasm.wasmPaths = { mjs: ortMjs, wasm: ortWasm };
-      return pipeline("zero-shot-object-detection", DETECTOR, {
-        revision: DETECTOR_REVISION,
-      }) as unknown as Detector;
-    })
-    .catch((error) => {
-      detector = null;
-      throw error;
-    });
-  const found = await (await detector)(image.src, labels, { threshold: 0.1 });
-  return { kind: "boxes", boxes: toBoxes(found, image.naturalWidth, image.naturalHeight) };
+function loadDetector(onProgress?: (percent: number) => void): Promise<Detector> {
+  return new Promise<Detector>((resolve, reject) => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const stalled = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => reject(new Error("the model download stopped")), STALL_MS);
+    };
+    stalled();
+    import("@huggingface/transformers")
+      .then(({ env, pipeline }) => {
+        // the plain SIMD build: this page runs the WASM backend only, and this build
+        // runs in every browser that has WebAssembly SIMD
+        if (env.backends.onnx.wasm)
+          env.backends.onnx.wasm.wasmPaths = { mjs: ortMjs, wasm: ortWasm };
+        return pipeline("zero-shot-object-detection", DETECTOR, {
+          revision: DETECTOR_REVISION,
+          progress_callback: (info) => {
+            stalled();
+            // in steps of ten, so the live region announcing it is not flooded
+            if (info.status === "progress_total") onProgress?.(Math.floor(info.progress / 10) * 10);
+          },
+        }) as unknown as Detector;
+      })
+      .then(resolve, reject)
+      .finally(() => clearTimeout(timer));
+  });
+}
+
+function detect(
+  image: HTMLImageElement,
+  labels: string[],
+  onProgress?: (percent: number) => void,
+): Promise<Reading> {
+  // a failed load (offline, a blocked CDN, a stalled download) is not cached: the next press retries
+  detector ??= loadDetector(onProgress).catch((error) => {
+    detector = null;
+    throw error;
+  });
+  const loaded = detector;
+  const run = (async () => {
+    const found = await (await loaded)(image.src, labels, { threshold: 0.1 });
+    return {
+      kind: "boxes",
+      boxes: toBoxes(found, image.naturalWidth, image.naturalHeight),
+    } as const;
+  })();
+  running.add(run);
+  const done = () => running.delete(run);
+  run.then(done, done);
+  return run;
 }
 
 async function readText(image: HTMLImageElement): Promise<Reading> {
@@ -133,13 +171,14 @@ export const REAL_MODELS: Record<Scale, RealModel> = {
   Component: {
     ...owl,
     task: "find the blades, the motor, the grilles and the base",
-    run: (image) =>
-      detect(image, ["a fan blade", "an electric motor", "a fan grille", "a fan base"]),
+    run: (image, onProgress) =>
+      detect(image, ["a fan blade", "an electric motor", "a fan grille", "a fan base"], onProgress),
   },
   Material: {
     ...owl,
     task: "find steel, plastic, copper and circuit boards",
-    run: (image) => detect(image, ["steel", "plastic", "copper wire", "a circuit board"]),
+    run: (image, onProgress) =>
+      detect(image, ["steel", "plastic", "copper wire", "a circuit board"], onProgress),
   },
 };
 
@@ -147,11 +186,15 @@ export const REAL_MODELS: Record<Scale, RealModel> = {
  * Removes the detector's files from this browser: transformers.js keeps the
  * weights and its runtime in the Cache Storage "transformers-cache". The model
  * loaded in this tab is dropped too, so the next run downloads it again.
- * A download still in flight finishes first, so its files cannot land after the delete.
+ * A download or run still in flight, in any scene, finishes first, so its files
+ * cannot land after the delete and no run loses its model mid-way.
  */
 export async function removeDownloads(): Promise<void> {
-  const loaded = await detector?.catch(() => undefined);
+  const loading = detector;
   detector = null;
+  // a run started after this point loads a new detector, so the old one's runs are all here
+  await Promise.allSettled([...running]);
+  const loaded = await loading?.catch(() => undefined);
   try {
     await loaded?.dispose();
   } finally {
