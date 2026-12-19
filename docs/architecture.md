@@ -11,13 +11,16 @@ no runtime backend. Everything the reader sees comes from the JSON files in
 | `src/data/taxonomy.json`             | The source of truth: every cell's rubric marks, rating and evidence, as in the paper's Table S2.                                           |
 | `src/data/references.json`           | The reference list. Prose cites a source by key; `References.tsx` turns the key into an author-year link, so a key never reaches the page. |
 | `src/data/methods.json`              | The named models and datasets that open a reference card.                                                                                  |
-| `src/data/deposit-rubric-marks.json` | A copy of the deposited rubric marks. Only tests and the What if? sandbox read it.                                                         |
+| `src/data/deposit-rubric-marks.json` | A copy of the deposited rubric marks. `pnpm gen:data`, tests and the What if? sandbox read it.                                             |
 
 `src/data/taxonomy.ts` loads `taxonomy.json` and exposes lookups (`cells`,
 `cellById`, `cellAt`, maturity names). `src/data/types.ts` holds the types.
-`src/data/deposit.test.ts` fails when `taxonomy.json` and the deposit copy
-disagree on a cell, a mark or a rating. To change a rating, update the deposit
-first, then bring `taxonomy.json` back in line.
+`taxonomy.json` takes its ratings, marks and citation keys from the deposit
+copy: copy the rebuilt deposit in and run `pnpm gen:data` (`scripts/gen-data.ts`),
+never edit them by hand. A cell's citation keys are every source its Table S2 row
+cites in the Maturity, Adjacent-field example and Source status columns.
+`src/data/gen-data.test.ts` fails when the file has drifted from the deposit, and
+`src/data/deposit.test.ts` checks that the marks still read back as the same ratings.
 
 ## Modules
 

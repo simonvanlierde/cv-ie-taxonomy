@@ -13,6 +13,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "check:theme": "node scripts/check-theme.ts",
+    "gen:data": "node scripts/gen-data.ts && biome format --write src/data/taxonomy.json",
     "check": "biome check .",
     "format": "biome format --write .",
     "lint": "biome lint .",
