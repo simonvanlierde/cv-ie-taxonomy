@@ -93,8 +93,10 @@ Use `pnpm test` for unit tests or `pnpm test:browser` for Chromium tests.
 
 URL parameters: `?cell=component-structure` opens a task's details, and the address bar
 shows it while a task is open, so the URL can be copied. Cell IDs use
-`<scale>-<information type>` in lower case. `?theme=dark|light` sets the theme;
-`?scene=2` pins a scene for screenshots (0 is the opening, 4 the map).
+`<scale>-<information type>` in lower case and are stable: links that use them keep
+working. `?theme=dark|light` sets the theme; `?scene=2` pins a scene for screenshots
+(0 is the opening, 4 the map). [The public interface](docs/interface.md) lists every
+cell ID and the data files at `/cv-ie-taxonomy/taxonomy.json` and its JSON Schema.
 
 ## Writing the page copy
 

@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://simonvanlierde.com/cv-ie-taxonomy/taxonomy.schema.json",
+  "title": "Computer vision for end-of-life product data: taxonomy",
+  "description": "The shape of taxonomy.json. Consumers should ignore fields they do not know: new fields may be added without notice; removing or renaming one is a breaking change.",
+  "type": "object",
+  "required": ["meta", "product", "cells"],
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["title", "subtitle", "source", "scanDate", "axes", "maturityLevels"],
+      "properties": {
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "source": { "type": "string" },
+        "scanDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}$" },
+        "axes": {
+          "type": "object",
+          "required": ["scale", "informationType"],
+          "properties": {
+            "scale": { "type": "array", "items": { "$ref": "#/$defs/scale" } },
+            "informationType": { "type": "array", "items": { "$ref": "#/$defs/informationType" } }
+          }
+        },
+        "maturityLevels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["verdict", "letter", "gloss", "handling"],
+            "properties": {
+              "verdict": { "$ref": "#/$defs/verdict" },
+              "letter": { "type": "string" },
+              "gloss": { "type": "string" },
+              "handling": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "product": {
+      "type": "object",
+      "required": ["name", "note", "components", "materials"],
+      "properties": {
+        "name": { "type": "string" },
+        "note": { "type": "string" },
+        "components": { "type": "array", "items": { "type": "string" } },
+        "materials": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "cells": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "scale",
+          "informationType",
+          "task",
+          "methodFamily",
+          "maturity",
+          "maturityNote",
+          "rubricMarks",
+          "hardware",
+          "failureMode",
+          "example",
+          "citations",
+          "sourceStatus"
+        ],
+        "properties": {
+          "id": {
+            "description": "Stable cell ID, `<scale>-<informationType>` in lower case. Used by the page's ?cell= parameter.",
+            "type": "string",
+            "pattern": "^(product|component|material)-(identity|quantity|structure|condition)$"
+          },
+          "scale": { "$ref": "#/$defs/scale" },
+          "informationType": { "$ref": "#/$defs/informationType" },
+          "task": { "type": "string" },
+          "methodFamily": { "type": ["string", "null"] },
+          "maturity": { "$ref": "#/$defs/verdict" },
+          "maturityNote": { "type": "string" },
+          "subVerdicts": {
+            "description": "Present only for compound cells.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["label", "maturity", "rubricMarks"],
+              "properties": {
+                "label": { "type": "string" },
+                "maturity": { "$ref": "#/$defs/verdict" },
+                "rubricMarks": { "type": "string" },
+                "gaps": { "$ref": "#/$defs/gaps" }
+              }
+            }
+          },
+          "rubricMarks": { "type": "string" },
+          "hardware": { "type": ["string", "null"] },
+          "failureMode": { "type": ["string", "null"] },
+          "example": { "type": ["string", "null"] },
+          "citations": { "type": "array", "items": { "type": "string" } },
+          "sourceStatus": { "enum": ["Published", "Preprint", "Mixed", "n/a"] },
+          "structurallyEmpty": { "type": "boolean" },
+          "gaps": { "$ref": "#/$defs/gaps" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "scale": { "enum": ["Product", "Component", "Material"] },
+    "informationType": { "enum": ["Identity", "Quantity", "Structure", "Condition"] },
+    "verdict": {
+      "enum": ["Strong", "Partial", "Emerging-but-narrow", "Plausible-but-unvalidated", "Absent"]
+    },
+    "gaps": { "type": "array", "items": { "enum": ["ontology-bound", "method-bound"] } }
+  }
+}
