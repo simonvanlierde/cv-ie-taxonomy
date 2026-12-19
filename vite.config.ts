@@ -113,6 +113,8 @@ export default defineConfig(({ command, isPreview }) => ({
       include: ["src/**/*.{ts,tsx}"],
       exclude: ["src/test-helpers.ts"],
       reporter: ["text", "lcov"],
+      // About a point under the December 2026 run (88.2, 86.1, 91.7, 90.2).
+      thresholds: { statements: 87, branches: 85, functions: 90, lines: 89 },
     },
     projects: [
       {
