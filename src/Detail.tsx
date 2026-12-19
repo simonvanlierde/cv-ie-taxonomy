@@ -533,21 +533,11 @@ function GapRow({ cell }: { cell: Cell }) {
   );
 }
 
-function Row({
-  label,
-  value,
-  mono,
-  mode,
-}: {
-  label: string;
-  value: ReactNode;
-  mono?: boolean;
-  mode?: "warn";
-}) {
+function Row({ label, value, mode }: { label: string; value: ReactNode; mode?: "warn" }) {
   return (
     <div className={`cvt-row${mode === "warn" ? " cvt-row-warn" : ""}`}>
       <dt>{label}</dt>
-      <dd className={mono ? "cvt-mono" : undefined}>{value}</dd>
+      <dd>{value}</dd>
     </div>
   );
 }
