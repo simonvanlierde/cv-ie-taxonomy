@@ -53,7 +53,6 @@ export function withEdits(cell: Cell, edits: Marks[] | undefined): Cell {
     subVerdicts: cell.subVerdicts?.map((s, i) => ({
       ...s,
       maturity: verdicts[i] ?? s.maturity,
-      rubricMarks: printRun({ ...(runs[i] as Run), label: null }),
     })),
   };
 }
