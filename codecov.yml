@@ -1,6 +1,6 @@
-# Codecov reports coverage; CI's tests are the gate. It fails a pull request only when
-# total coverage drops by more than 2 points, and the new lines' share is shown, not
-# enforced.
+# Codecov reports coverage; the floor is test.coverage.thresholds in vite.config.ts.
+# Codecov fails a pull request only when total coverage drops by more than 2 points,
+# and the new lines' share is shown, not enforced.
 coverage:
   status:
     project:
